@@ -1,0 +1,58 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+The primary operational user is the LocalGrow team member who prepares and reviews agricultural data. Gift is the group's developer. The shareable preview should help LocalGrow teammates and Statistics Botswana reviewers understand how source datasets could be mapped, checked, routed, and consumed. Farmers, buyers, extension officers, and institutions are represented in the existing LocalGrow application.
+
+## Product Purpose
+
+LocalGrow coordinates Botswana horticulture supply and buyer demand by making readiness requirements visible and connecting farmers with relevant support and markets. The data switchboard is intended to receive multiple agricultural data inputs, normalize and validate them, retain provenance, and publish authorized outputs that can feed consistent product calculations.
+
+Success for the next demo means a teammate or Statistics Botswana reviewer can understand the proposed workflow, inspect a realistic sample, and give actionable answers about source schemas, identifiers, governance, and integration.
+
+## Positioning
+
+LocalGrow coordinates farmers, buyers, and institutions; it does not take ownership of produce, certify compliance, or process payments. The switchboard is a governed mapping and routing layer for agricultural information, not a claim that a Statistics Botswana integration already exists.
+
+## Operating Context
+
+The current application is a web platform with role-specific views and a limited CSV-first switchboard workflow. The Supabase project exists and its switchboard migration is applied to the project marked production. The user reports that an admin account has been created and elevated; sign-in, role behavior, and Auth redirect settings have not been independently verified. Existing readiness, land, post-harvest-loss, and matching views still use illustrative data and are not recalculated from imported records.
+
+The user selected Vercel for hosting. No Vercel project or public deployment URL is configured yet; the current Vite/Nitro setup defaults to Cloudflare and the package deployment scripts use Wrangler. Until Vercel compatibility and access boundaries are verified, the shareable preview should expose only synthetic public surfaces; imports and approvals must remain behind authenticated server-side role checks.
+
+## Capabilities and Constraints
+
+- The initial switchboard implementation supports two bounded CSV shapes: aggregate Statistics Botswana observations and LocalGrow production cycles. The Statistics Botswana schema is an example, not a confirmed partner contract.
+- CSV/manual import is the initial connector; a live Statistics Botswana API is not assumed.
+- The official partner schema, sharing terms, identifiers, geography/time grain, update cadence, and accepted output definitions are not yet known.
+- Partner outputs must not expose farmer-level personal data without an approved basis.
+- Public demo data must be clearly labeled synthetic and must not imply a live integration or measured impact.
+- The linked Supabase project is marked production; create a separate staging project before import-flow testing or handling sensitive data.
+- Vercel runtime/build configuration, deployment credentials, Auth redirects for the deployed domain, monitoring, backups, retention, and operational procedures remain to be configured.
+- The intended handoff includes a structured discovery questionnaire for Statistics Botswana about its data lifecycle and integration requirements.
+
+## Brand Commitments
+
+Use the LocalGrow name and preserve the Botswana horticulture product framing and advisory voice. The user explicitly retired the Lovable-era visual presentation and authorized a new visual identity for the platform. Keep the distinction between coordination, certification, and transactions explicit. Stock photography is illustrative only and must never be presented as a LocalGrow farmer, Botswana location, partner evidence, or live supply.
+
+## Evidence on Hand
+
+- Existing application: `C:\Users\Taylith\workspaces\lovable-localgrow-export`
+- Product activity context: `C:\Users\Taylith\workspaces\Agrimart\LocalGrow Activity Timeline.md`
+- Existing screens and seeded LocalGrow records are illustrative, not partner-approved production data.
+- User-selected hosting target: Vercel; no deployment has been completed.
+- No confirmed Statistics Botswana dataset, API documentation, data-sharing agreement, endorsement, or partner performance figures are available.
+
+## Product Principles
+
+1. Make each input, transformation, approval, and output traceable.
+2. Keep unapproved or identifiable data out of partner-facing views.
+3. Treat validation failures as actionable review items, never silent drops.
+4. Separate measured, source-reported, estimated, and illustrative information.
+5. Design for interoperable exchange without claiming integrations that are not connected.

@@ -1,0 +1,9 @@
+Farmer ID,Commodity,Start date,End date,Quantity,Status
+f01,tomato,14/12/2026,28/12/2026,500 kg,available
+f01,Tomatos,01/01/2027,15/01/2027,1.2 t,Open
+f02,butternut squash,2026-12-20,2027-01-10,"2,400",Committed
+f02,Onion,20 Dec 2026,05 Jan 2027,900,matched
+f03,Spinnach,12/20/2026,12/31/2026,150 KG,available
+f03,mystery herb,46000,46010,40,available
+f99,Cabbage,05/01/2027,20/01/2027,3 bags,available
+f01,Tomatoes,14/12/2026,28/12/2026,500,Available
