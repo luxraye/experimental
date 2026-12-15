@@ -259,3 +259,16 @@ These are convenience panels in the current app session, not durable project res
 4. When a real CSV and source permissions are provided, verify the existing aggregate or production-cycle contract, stage/review/approve it, and confirm output provenance. Do not infer partner authorization.
 5. Farmer readiness, land/PHL/matching calculations, AI onboarding, partner connectors, monitoring, retention, and backup/restore remain outstanding; do not imply they are live.
 6. Report anything that cannot be verified. Do not claim partner access, real-data correctness, or authenticated loading behavior without evidence.
+
+## Farmer onboarding implementation continuation
+
+The current worktree now contains an implementation for the farmer registry and admin onboarding flow, but it is not deployed and its database migration has not been applied.
+
+- `supabase/migrations/20261215210000_farmer_onboarding_and_supply_links.sql` adds the farmer registry, profile persistence/listing, admin status and account-link RPCs, an active-ID RPC, and database checks for supply references during staging and approval. Role guards reject null roles; numeric comparisons occur only after the values pass validation.
+- `/admin/onboard` now supports manual create/edit, CSV preview/import, archive/reactivate, and explicit link/unlink of verified accounts. CSV uploads do not create Auth accounts. The stable LocalGrow farmer ID is the primary join key; email is only a unique verified-match suggestion.
+- The farmer home page shows the signed-in user's linked active profile, or a clear unlinked state. Admins can link/unlink accounts; extension officers can create/edit profiles but cannot change status or account links.
+- The Switchboard loads active farmer IDs for operators/admins, holds unknown IDs in the client validation, checks them again server-side while staging, and relies on migration triggers to reject an inactive or unknown reference at stage/approval.
+- The onboarding CSV contract is documented in `docs/ACCESS.md`. The reserved `DEMO-LG` CSVs remain flow-check examples only.
+- Current local validation: TypeScript typecheck passes and all 31 tests pass, including parser validation and unknown-farmer-ID holding. No Supabase migration was applied, no deployment was made, and no end-to-end database test was run.
+
+Before any database test, provision a separate staging Supabase project and configure the application against it. Do not apply this migration or import the `DEMO-LG` files to the production project. Re-run typecheck, focused lint, tests, and build after any follow-up edits; the migration still needs execution against staging before the full lifecycle can be verified.

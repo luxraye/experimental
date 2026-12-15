@@ -338,7 +338,14 @@ export function cleanRows(rawRows: Record<string, string>[], options: CleanOptio
     rows.forEach((_, i) => {
       const farmerId = get(i, "farmerId");
       if (farmerId && options.knownFarmerIds && !options.knownFarmerIds.has(farmerId)) {
-        flag(i, "farmerId", `Farmer ID "${farmerId}" is not in the LocalGrow farmer register.`);
+        flags.push({
+          row: rowNo(i),
+          index: i,
+          hold: true,
+          field: "farmerId",
+          severity: "warn",
+          message: `Farmer ID "${farmerId}" is not in the LocalGrow farmer register.`,
+        });
       }
       const crop = get(i, "crop");
       if (crop) {

@@ -74,3 +74,19 @@ drop table if exists public.user_profiles;
 ```
 
 This removes the new profile and role-management layer only. It does not delete Supabase Auth users or the existing `switchboard_members` table. Accounts remain in Auth but cannot access LocalGrow workspaces until the profile layer is restored or replaced.
+
+## Farmer registry and onboarding
+
+The additive migration `20261215210000_farmer_onboarding_and_supply_links.sql` defines the farmer registry, onboarding RPCs, verified-email match suggestions, account linking, and supply-reference checks. It has **not** been applied to the production Supabase project. Do not apply it there for testing; use a separate staging project first.
+
+Admins and extension officers can create or update farmer records manually or import a CSV (up to 2 MB and 200 rows). The required CSV headers are:
+
+```text
+farmerId,email,name,location,district,phone,channel,programme,crops,plots,waterSource,totalLandHeldHa,activelyCultivatedHa
+```
+
+`farmerId` may be blank for new records; the database assigns the stable LocalGrow ID. Crops are separated with semicolons or vertical bars. An optional `sourceRecordId` column can preserve a source-system record key. CSV import does not create Supabase Auth accounts.
+
+The LocalGrow farmer ID is the primary join key. A verified, exact, unambiguous email match is only a suggestion; an administrator must explicitly link the account. No account is auto-linked by sign-up or CSV import. Linked farmers see their own active profile in the farmer workspace; admins and officers can view the registry. Only administrators can archive/reactivate records or link/unlink accounts.
+
+Production-cycle imports must reference an active LocalGrow farmer ID. The Switchboard loads the active ID register for validation, the staging RPC checks references again, and a database trigger checks again when records are approved. Archived IDs are excluded from new supply records. The `DEMO-LG` CSVs under `docs/test-data/` are flow-check examples only and must not be imported into production.

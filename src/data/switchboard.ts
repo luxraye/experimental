@@ -143,12 +143,20 @@ const HEADER_ALIASES: Record<DatasetKey, Record<string, string[]>> = {
     unit: ["unit", "units", "measure unit"],
   },
   localgrow_production: {
-    farmerId: ["farmer id", "farmer_id", "localgrow farmer id", "farmer", "id"],
+    farmerId: ["farmer id", "farmerid", "farmer_id", "localgrow farmer id", "farmer", "id"],
     crop: ["crop", "commodity", "produce"],
-    harvestStart: ["harvest start", "harvest_start", "start date", "harvest from", "from"],
-    harvestEnd: ["harvest end", "harvest_end", "end date", "harvest to", "to"],
+    harvestStart: [
+      "harvest start",
+      "harveststart",
+      "harvest_start",
+      "start date",
+      "harvest from",
+      "from",
+    ],
+    harvestEnd: ["harvest end", "harvestend", "harvest_end", "end date", "harvest to", "to"],
     volumeKg: [
       "volume kg",
+      "volumekg",
       "volume_kg",
       "expected volume kg",
       "quantity kg",
@@ -159,7 +167,7 @@ const HEADER_ALIASES: Record<DatasetKey, Record<string, string[]>> = {
       "weight kg",
       "qty",
     ],
-    supplyStatus: ["supply status", "supply_status", "status"],
+    supplyStatus: ["supply status", "supplystatus", "supply_status", "status"],
   },
 };
 

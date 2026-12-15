@@ -1,0 +1,5 @@
+farmerId,crop,harvestStart,harvestEnd,volumeKg,supplyStatus
+DEMO-LG-0001,Tomatoes,2026-12-20,2027-01-05,250,Available
+DEMO-LG-0001,Leafy greens,2026-12-24,2027-01-04,80,Committed
+DEMO-LG-0002,Butternut,2027-01-10,2027-01-31,400,Available
+DEMO-LG-0002,Onions,2027-02-01,2027-02-18,300,Matched

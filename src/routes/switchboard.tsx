@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/lg/Shell";
 import { Advisory } from "@/components/lg/Badges";
 import {
@@ -21,6 +21,7 @@ import {
   rejectSwitchboardImport,
   stageSwitchboardImport,
 } from "@/lib/switchboard.functions";
+import { listActiveFarmerIds } from "@/lib/farmer-profiles.functions";
 
 export const Route = createFileRoute("/switchboard")({
   head: () => ({
@@ -40,6 +41,8 @@ function Switchboard() {
   const { session, userId, loading: authLoading, signOut: signOutSession } = useSession();
   const [role, setRole] = useState<"operator" | "admin" | "partner_viewer" | null>(null);
   const [batches, setBatches] = useState<SwitchboardBatchSummary[]>([]);
+  const [activeFarmerIds, setActiveFarmerIds] = useState<string[]>([]);
+  const [farmerIdsError, setFarmerIdsError] = useState("");
   const [issuesByBatch, setIssuesByBatch] = useState<Record<string, SwitchboardImportIssue[]>>({});
   const [dashboard, setDashboard] = useState<SwitchboardDashboard | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +53,7 @@ function Switchboard() {
   const getDashboard = useServerFn(getSwitchboardDashboard);
   const getBatches = useServerFn(listSwitchboardBatches);
   const getIssues = useServerFn(getSwitchboardImportIssues);
+  const getFarmerIds = useServerFn(listActiveFarmerIds);
   const stage = useServerFn(stageSwitchboardImport);
   const approve = useServerFn(approveSwitchboardImport);
   const reject = useServerFn(rejectSwitchboardImport);
@@ -59,23 +63,43 @@ function Switchboard() {
       setRole(null);
       setDashboard(null);
       setBatches([]);
+      setActiveFarmerIds([]);
+      setFarmerIdsError("");
       setIssuesByBatch({});
       return;
     }
     let active = true;
     setBusy(true);
     setError("");
+    setFarmerIdsError("");
     void (async () => {
       try {
         const nextRole = await getRole();
         if (!active) return;
         setRole(nextRole);
-        if (!nextRole) return;
+        if (!nextRole) {
+          setActiveFarmerIds([]);
+          return;
+        }
         const nextDashboard = await getDashboard();
         if (!active) return;
         setDashboard(nextDashboard);
         if (nextRole === "operator" || nextRole === "admin") {
+          try {
+            setActiveFarmerIds(await getFarmerIds());
+          } catch (registryError) {
+            if (active) {
+              setActiveFarmerIds([]);
+              setFarmerIdsError(
+                registryError instanceof Error
+                  ? registryError.message
+                  : "Could not load active farmer IDs.",
+              );
+            }
+          }
           setBatches(await getBatches());
+        } else {
+          setActiveFarmerIds([]);
         }
       } catch (loadError) {
         if (active)
@@ -89,9 +113,10 @@ function Switchboard() {
     return () => {
       active = false;
     };
-  }, [userId, getRole, getDashboard, getBatches]);
+  }, [userId, getRole, getDashboard, getBatches, getFarmerIds]);
 
   const canOperate = role === "operator" || role === "admin";
+  const knownFarmerIds = useMemo(() => new Set(activeFarmerIds), [activeFarmerIds]);
 
   async function signOut() {
     setBusy(true);
@@ -131,6 +156,19 @@ function Switchboard() {
     ]);
     setDashboard(nextDashboard);
     setBatches(nextBatches);
+    if (canOperate) {
+      try {
+        setActiveFarmerIds(await getFarmerIds());
+        setFarmerIdsError("");
+      } catch (registryError) {
+        setActiveFarmerIds([]);
+        setFarmerIdsError(
+          registryError instanceof Error
+            ? registryError.message
+            : "Could not load active farmer IDs.",
+        );
+      }
+    }
   }
 
   async function approveBatch(batchId: string) {
@@ -316,7 +354,24 @@ function Switchboard() {
                 ))}
               </section>
 
-              {canOperate && <PipelineWorkbench busy={busy} onStage={stageCleaned} />}
+              {canOperate && (
+                <>
+                  {farmerIdsError && (
+                    <p
+                      role="alert"
+                      className="mb-4 rounded-lg bg-destructive/10 p-4 text-sm text-destructive"
+                    >
+                      Active farmer IDs could not be loaded: {farmerIdsError}. Production CSVs
+                      cannot be validated until the farmer registry is available.
+                    </p>
+                  )}
+                  <PipelineWorkbench
+                    busy={busy}
+                    knownFarmerIds={knownFarmerIds}
+                    onStage={stageCleaned}
+                  />
+                </>
+              )}
 
               <section className="mb-6">
                 <h2 className="mb-3 text-lg font-semibold">Import history</h2>

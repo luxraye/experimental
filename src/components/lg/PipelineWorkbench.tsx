@@ -12,6 +12,8 @@ export interface StagePayload {
   sourceMapping: Record<string, string>;
 }
 
+const EMPTY_FARMER_IDS: ReadonlySet<string> = new Set();
+
 function download(name: string, text: string, type = "text/csv") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
@@ -27,9 +29,11 @@ function download(name: string, text: string, type = "text/csv") {
 export function PipelineWorkbench({
   onStage,
   busy = false,
+  knownFarmerIds = EMPTY_FARMER_IDS,
 }: {
   onStage: (payload: StagePayload) => Promise<void>;
   busy?: boolean;
+  knownFarmerIds?: ReadonlySet<string>;
 }) {
   const [datasetKey, setDatasetKey] = useState<DatasetKey>("statistics_observations");
   const [fileName, setFileName] = useState("");
@@ -40,7 +44,6 @@ export function PipelineWorkbench({
   const [notice, setNotice] = useState("");
 
   const fields = DATASET_SPECS[datasetKey].fields;
-  const knownFarmerIds = useMemo(() => new Set<string>(), []);
   const result = useMemo(
     () => (matrix.length ? runPipeline({ datasetKey, matrix, mapping, knownFarmerIds }) : null),
     [datasetKey, matrix, mapping, knownFarmerIds],
@@ -202,8 +205,9 @@ export function PipelineWorkbench({
       </div>
       {datasetKey === "localgrow_production" && (
         <p role="status" className="mt-3 text-xs text-muted-foreground">
-          No farmer profiles are connected yet. Production rows will be held until their farmer
-          identifiers can be verified.
+          {knownFarmerIds.size
+            ? `Production rows are checked against ${knownFarmerIds.size} active farmer IDs.`
+            : "No active farmer profiles are registered yet. Production rows will be held until their farmer IDs can be verified."}
         </p>
       )}
 

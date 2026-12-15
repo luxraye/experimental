@@ -110,6 +110,15 @@ async function currentSwitchboardRole(): Promise<SwitchboardRole | null> {
     .parse(await postgrest("rpc/switchboard_current_role", { method: "POST", body: "{}" }));
 }
 
+async function activeFarmerIdList(): Promise<string[]> {
+  return z.array(z.string().min(1).max(64)).parse(
+    await postgrest("rpc/switchboard_get_active_farmer_ids", {
+      method: "POST",
+      body: "{}",
+    }),
+  );
+}
+
 async function digestHex(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -218,7 +227,25 @@ export const stageSwitchboardImport = createServerFn({ method: "POST" })
     }
 
     const canonicalMapping = Object.fromEntries(fields.map((field) => [field, field]));
-    const normalized = normalizeImportRows(data.datasetKey, parsed.data, canonicalMapping);
+    const activeFarmerIds =
+      data.datasetKey === "localgrow_production" ? new Set(await activeFarmerIdList()) : null;
+    const normalized = normalizeImportRows(data.datasetKey, parsed.data, canonicalMapping).map(
+      (row) => {
+        if (
+          row.record?.datasetKey === "localgrow_production" &&
+          activeFarmerIds &&
+          !activeFarmerIds.has(row.record.farmerId)
+        ) {
+          return {
+            ...row,
+            record: null,
+            recordKey: null,
+            issues: [...row.issues, "Unknown or inactive LocalGrow farmer ID."],
+          };
+        }
+        return row;
+      },
+    );
     const canonicalHashes = await Promise.all(
       normalized.map((row) =>
         row.record ? digestHex(JSON.stringify(row.record)) : Promise.resolve(null),
