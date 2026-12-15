@@ -6,6 +6,7 @@
 - Production Auth has email/password and Google enabled, public sign-up enabled, and email confirmation required. The Site URL and app redirect URLs are configured for <https://localgrow-alt.vercel.app>.
 - The current source supports email/password and Google sign-in, farmer-only public email/password sign-up, admin role assignment, and email invitations for other roles. The `admin-provision-user` Edge Function is deployed and verifies the caller's bearer token and admin role.
 - The production board and institutional aggregate panel read approved CSV-backed data. No real CSV has been imported, so those views should remain empty until an operator stages and approves a source file.
+- Current code is deployed to Vercel production as `dpl_HYzBC8EzesyeCLHqrZycgAJq1RGd` (Ready), with alias <https://localgrow-alt.vercel.app>. Landing, demo, login, admin, institution, and production URLs returned HTTP 200; feature bundles were checked for the admin invitation and aggregate board labels. Authenticated browser workflows were not verified.
 - AI-assisted farmer intake is not connected in the current UI. Do not send real farmer documents or configure a live intake flow until privacy, consent, retention, and authorization are reviewed.
 - `/switchboard` requires an authenticated role. The current source has no browser-only publishing sandbox.
 - The `localgrow-alt` experimental checkout pins Nitro to its `vercel` preset. Its `deploy` script uses the linked Vercel project; `deploy:cloudflare` and `preview` remain Cloudflare-specific and do not validate Vercel.

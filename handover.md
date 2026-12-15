@@ -5,7 +5,7 @@
 **GitHub repository:** `luxraye/experimental` (private)
 **Current branch:** `auth-user-roles`
 **Auth/data commit:** `69a7778` (`Implement user roles and remove seeded data`)
-**Previously recorded production site:** <https://localgrow-alt.vercel.app>
+**Production site:** <https://localgrow-alt.vercel.app>
 
 ## Executive handoff
 
@@ -13,7 +13,7 @@ The current source implements email/password and Google authentication, farmer-o
 
 The user explicitly authorized additive account/data activation on the existing production Supabase project. Both profile/role and production-board migrations are applied; the existing Auth account was preserved and backfilled as admin. Production email/password and Google are enabled, public signup is enabled, and email confirmation is required. The `admin-provision-user` Edge Function is deployed and rejects unauthenticated requests. No invitation or CSV import was performed.
 
-The latest source changes are on `auth-user-roles`; verify the current commit and Vercel deployment below before relying on them. Keep the existing private repo and production project; use a separate Supabase staging project for exploratory testing. Never claim that authenticated user journeys or real-data output were verified without evidence.
+Commit `a9af6f0` is pushed to `auth-user-roles` and deployed to Vercel production as `dpl_HYzBC8EzesyeCLHqrZycgAJq1RGd` (Ready). The public app, demo, login, admin, institution, and production routes returned HTTP 200; downloaded admin, institution, and production bundles contain the expected feature labels. This was an unauthenticated smoke test, not verification of admin operations or authenticated role routing.
 
 ## Read this before relying on older project notes
 
@@ -23,7 +23,7 @@ The latest source changes are on `auth-user-roles`; verify the current commit an
 - The latest scope is to activate real accounts, admin provisioning, and the initial CSV-backed aggregate surfaces while removing user-facing synthetic records. Broader farmer-level data services, partner connectors, and cross-dashboard calculations remain later phases.
 - [`AGENTS.md`](AGENTS.md) is the repository instruction file. It now forbids generated baselines and synthetic user-facing records and requires history-dependent calculations to use supplied source records. The project is connected to Lovable: do not rewrite published history.
 
-## Previously recorded repository and deployment details (not re-verified here)
+## Repository and deployment details (verified 2026-12-15)
 
 | Item                           | Verified state                                                                                                                                                |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,13 +31,13 @@ The latest source changes are on `auth-user-roles`; verify the current commit an
 | Remote                         | `https://github.com/luxraye/experimental.git`                                                                                                                 |
 | Repository visibility          | Private                                                                                                                                                       |
 | Branch                         | `auth-user-roles` (tracking `origin/auth-user-roles`)                                                                                                         |
-| Auth/data commit               | `69a7778 Implement user roles and remove seeded data`                                                                                                         |
+| Latest activation commit       | `a9af6f0 Activate production account and aggregate workflows`                                                                                                 |
 | Previous pushed baseline       | `42f2fed Soften onboarding access check state` (historical)                                                                                                   |
 | Previous commits               | `6dd8061 Show active demo stage evidence`; `fd25f9d Use email and password for LocalGrow sign-in`; `ce24b24 Prepare LocalGrow experimental Vercel deployment` |
 | Vercel project                 | `luxrayes-projects/localgrow-alt`                                                                                                                             |
 | Production alias               | <https://localgrow-alt.vercel.app>                                                                                                                            |
-| Last inspected deployment      | Update with the current Vercel deployment URL and state                                                                                                       |
-| Last verified deployment state | Check the current deployment; do not rely on the older deployment listed in `history.md`                                                                      |
+| Last inspected deployment      | <https://localgrow-bjflz8abj-luxrayes-projects.vercel.app>                                                                                                    |
+| Last verified deployment state | Ready; `dpl_HYzBC8EzesyeCLHqrZycgAJq1RGd`, aliased to <https://localgrow-alt.vercel.app>                                                                      |
 | Local environment files        | `.env.local` is present; its contents were not read or copied                                                                                                 |
 
 `vite.config.ts` selects Nitro's `vercel` preset. The package `deploy` script uses `vercel deploy --prod`; `deploy:cloudflare` and `preview` are still Cloudflare/Wrangler-specific and do not verify Vercel compatibility.

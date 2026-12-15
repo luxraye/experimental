@@ -334,4 +334,4 @@ The user explicitly authorized additive account/data activation on the existing 
 - Added admin invitation UI and server-side invitation handling, aggregate-only production-board retrieval, and institution/production views for approved aggregates. The production board returns crop/month aggregates without farmer identities.
 - No real CSV has been imported. The approved aggregate/statistics and production-cycle outputs remain empty until an operator stages and approves real records.
 - Typecheck, targeted ESLint, 24 tests, and the Vercel-targeted build passed. These checks do not prove authenticated browser journeys or real-data output.
-- Deployment, commit, and push status: see the current handover and roadmap; do not infer them from earlier history snapshots.
+- Commit `a9af6f0` was pushed to `auth-user-roles` and deployed to Vercel production as `dpl_HYzBC8EzesyeCLHqrZycgAJq1RGd`, Ready at `https://localgrow-alt.vercel.app`. Landing, demo, login, admin, institution, and production routes returned HTTP 200; admin, institution, and production assets contained expected feature labels. Authenticated browser flows were not verified.
