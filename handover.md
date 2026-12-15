@@ -3,14 +3,15 @@
 **Prepared:** 2026-12-15
 **Project root:** `C:\Users\Taylith\workspaces\localgrow-alt`
 **GitHub repository:** `luxraye/experimental` (private)
-**Previously recorded branch / baseline:** `main` / `42f2fed3702dfce565db29ea662778b221da3023` (not re-verified in this folder session)
+**Current branch:** `auth-user-roles`
+**Auth/data commit:** `69a7778` (`Implement user roles and remove seeded data`)
 **Previously recorded production site:** <https://localgrow-alt.vercel.app>
 
 ## Executive handoff
 
 The current source implements email/password and Google authentication, farmer-only public sign-up, single-role workspace authorization, admin role management, and removal of user-facing synthetic records. Public `/` and `/demo` remain available; all workspaces are protected. Domain schemas, calculations, and CSV pipeline code remain for later real-data integration. There is no live Statistics Botswana integration, verified farmer dataset, or production-ready partner data service.
 
-The last recorded deployment was Ready at `https://localgrow-alt.vercel.app`, but it predates the current auth and data-removal changes and may still show the older synthetic experience. Current changes have not been pushed or deployed in this continuation. The profile/role migration and provider configuration have not been applied to the production-linked Supabase project.
+Commit `69a7778` is pushed to `auth-user-roles`. The last recorded deployment was Ready at `https://localgrow-alt.vercel.app`, but it predates the current auth and data-removal changes and may still show the older synthetic experience. No deployment was made. The profile/role migration and provider configuration have not been applied to the production-linked Supabase project.
 
 Preserve all existing user changes. The active environment reports this as a folder-backed session without version-control access; do not claim a current branch, commit, push, or deployment unless verified.
 
@@ -29,8 +30,9 @@ Preserve all existing user changes. The active environment reports this as a fol
 | Workspace                      | `C:\Users\Taylith\workspaces\localgrow-alt`                                                                                                                   |
 | Remote                         | `https://github.com/luxraye/experimental.git`                                                                                                                 |
 | Repository visibility          | Private                                                                                                                                                       |
-| Branch / current HEAD          | Not verified in this folder-backed continuation                                                                                                              |
-| Latest recorded pushed baseline| `42f2fed Soften onboarding access check state` (historical)                                                                                                   |
+| Branch                          | `auth-user-roles` (tracking `origin/auth-user-roles`)                                                                                                         |
+| Auth/data commit                | `69a7778 Implement user roles and remove seeded data`                                                                                                         |
+| Previous pushed baseline       | `42f2fed Soften onboarding access check state` (historical)                                                                                                   |
 | Previous commits               | `6dd8061 Show active demo stage evidence`; `fd25f9d Use email and password for LocalGrow sign-in`; `ce24b24 Prepare LocalGrow experimental Vercel deployment` |
 | Vercel project                 | `luxrayes-projects/localgrow-alt`                                                                                                                             |
 | Production alias               | <https://localgrow-alt.vercel.app>                                                                                                                            |
