@@ -16,11 +16,11 @@ Legend: **P1** breaks core use · **P2** feature wrong or inert · **P3** polish
 
 ## B. Authentication and access
 
-- [x] **B1 (P1) No login route.** Add `/login` (magic-link) with a validated `redirect` parameter so users return to where they came from.
+- [x] **B1 (P1) No login route.** Add `/login` with a validated `redirect` parameter so users return to where they came from; the form now uses provisioned email/password accounts.
 - [x] **B2 (P1) Sign-in only exists inside `/switchboard`.** Move the form into a shared component; `/switchboard` reuses it.
 - [x] **B3 (P1) Admin gate treats "signed out" as a generic error.** Check the session first: signed out → "Sign in", signed in but no role → "No access" (show the account email + how to get access), server failure → "Try again".
 - [x] **B4 (P1) "Open sign-in" never returns you.** Link to `/login?redirect=<current path>`.
-- [x] **B5 (P1) Magic link redirect uses `window.location.href`.** Use `origin + /login?redirect=…` so the redirect URL is stable and can be allow-listed in Supabase.
+- [x] **B5 (P1) Magic-link redirect used `window.location.href`.** The current email/password flow no longer sends sign-in links or needs a login redirect allow-list.
 - [x] **B6 (P2) Officer nav links to an admin-only page.** Keep the shared onboarding page but show officers a clear explanation of the operator-role requirement. Document how to provision the role.
 - [x] **B7 (P2) Auth state is read separately in several places.** Add one `useSession` hook (session, loading, sign-out) used by the shell, login and switchboard.
 - [x] **B8 (P2) Sign-out is only on `/switchboard`.** Show account + sign-out in the shell when signed in.
@@ -62,7 +62,7 @@ Legend: **P1** breaks core use · **P2** feature wrong or inert · **P3** polish
 - [x] **F2** Browser re-run of all routes plus a role-stability test (nav never changes role across shared pages).
 - [x] **F3** Logged-out checks: `/admin` and `/admin/onboard` show "Sign in" with a correct return link; `/login` rejects off-site redirects.
 - [x] **F4** Persistence check: onboard a farmer, reload, confirm it survives and its profile opens.
-- [x] **F5** Not verifiable from here: real magic-link login, Supabase redirect allow-list, live AI call, deployed Vercel URL. These need your credentials and are listed in the hand-off.
+- [x] **F5** Not verifiable from here: live password sign-in and role behavior, live AI call. Verify these on the deployed Vercel app with a provisioned account.
 
 ## G. Pipeline work added on 2026-12-15
 - [x] Cleaning engine (`src/lib/pipeline/`): header detection, junk-row removal, merged-cell fill, year-column unpivot, district/crop/unit/date/number standardisation, row-level change log, held-for-review for implausible values.

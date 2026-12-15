@@ -253,7 +253,7 @@ function Switchboard() {
             </p>
           )}
           <div className="mt-4">
-            <SignInForm redirectTo="/switchboard" />
+            <SignInForm />
           </div>
         </section>
       ) : (

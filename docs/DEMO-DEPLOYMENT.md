@@ -35,13 +35,13 @@ The `NEXT_PUBLIC_SUPABASE_*` names previously supplied are not read by this app.
 
 1. Set the Supabase Site URL to the intended production origin after the Vercel domain is known.
 2. Add the exact HTTPS production origin and callback path to Additional Redirect URLs. Add an exact preview URL only if authentication is needed on that preview; avoid broad redirect patterns.
-3. The user reports that an admin account was created and elevated. Verify sign-in and the returned switchboard role against the configured project; do not store credentials or personal account details in the repository.
+3. The user reports that an admin account was created and elevated. Verify email/password sign-in and the returned switchboard role against the configured project; do not store credentials or personal account details in the repository.
 4. Use staging to verify operator/admin permissions, partner-viewer aggregate-only access, CSV staging, invalid-row review, duplicate imports, approval, rejection, and output provenance.
 
 ## Deployment and smoke-test checklist
 
 - Build and deploy through the linked Vercel project (`npm run build`, then `npm run deploy`) or its Git integration.
-- Confirm HTTPS redirects and Supabase magic-link/callback behavior on the deployed host.
+- Verify Supabase email/password authentication and role behavior on the deployed host. Auth redirect URLs are only needed if email confirmation or password recovery is enabled.
 - Verify `/demo` and `/partner-discovery` work without Supabase and remain clearly synthetic.
 - Verify `/switchboard` requires sign-in and each server action enforces the intended role.
 - Test unauthorized access to operational views and endpoints before sharing the application broadly.

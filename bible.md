@@ -255,7 +255,7 @@ The migration enables row-level security and grants restricted table/function ac
 - The switchboard's PostgREST operations use that caller identity and database RLS; they do not need a service-role key.
 - `src/integrations/supabase/client.server.ts` contains a separate generated service-role client stub and expects `SUPABASE_SERVICE_ROLE_KEY`. Do not add a service-role key to the browser or use that helper for switchboard operations without a separate security review.
 - The actual user-provided URL/key values live only in ignored local `.env`; do not commit, print, document, or paste credentials into chat.
-- The switchboard uses Supabase email OTP/magic-link sign-in. Its client sets `emailRedirectTo` to the current page. Configure Supabase Auth Site URL to the deployed app origin and add each local/deployed app origin/path to **Additional Redirect URLs**.
+- The switchboard uses Supabase email/password sign-in for accounts provisioned in Supabase Auth; self-service sign-up is not enabled. Password sign-in does not use Auth redirect URLs. Configure Site URL and allowed redirects only for email confirmation, password recovery, or another email-based flow.
 
 ### Important authorization boundary
 
@@ -342,8 +342,8 @@ The CLI is locally installed and linked to project ref `otqsvyqpasosdccnqcca`; `
 
 Still required for verified operator access:
 
-1. In Supabase **Authentication → URL Configuration**, set the app's Site URL and allow the local development callback (for example `http://127.0.0.1:8080/**`; also allow `http://localhost:8080/**` if used).
-2. After deploying, add the exact HTTPS app domain and callback path to Additional Redirect URLs, and make the Site URL the production app origin.
+1. Password sign-in works without Auth redirect URLs. If email confirmation or password recovery is enabled, set the app's Site URL and allow only the required local/deployed callback URLs in Supabase **Authentication → URL Configuration**.
+2. Keep the Supabase Site URL aligned with the intended production app origin for any email-based Auth flow.
 3. The user reports that the authorized admin account was created and elevated. Verify sign-in and the effective role in the intended environment; never send or store a user's password in source code or `bible.md`.
 4. Create a separate staging project before testing import workflows; the linked project is marked production.
 5. Test sign-in, role checks, staging, invalid rows, duplicates, approval/rejection, and partner-viewer aggregates with synthetic data.

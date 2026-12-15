@@ -85,10 +85,10 @@ function Login() {
           ) : (
             <>
               <p className="mt-2 mb-4 text-sm text-muted-foreground">
-                Operator and admin workspaces need a provisioned account. We'll email you a one-time
-                sign-in link.
+                Operator and admin workspaces need a provisioned account. Sign in with your email
+                and password.
               </p>
-              <SignInForm redirectTo={redirect ?? ""} />
+              <SignInForm />
             </>
           )}
           <p className="mt-5 text-sm">

@@ -165,7 +165,7 @@ function AdminAccessPage({
           </p>
           {state === "signed_out" && SUPABASE_CONFIGURED && (
             <div className="mt-4">
-              <SignInForm redirectTo={pathname} />
+              <SignInForm />
             </div>
           )}
           <div className="mt-5 flex flex-wrap items-center gap-3">

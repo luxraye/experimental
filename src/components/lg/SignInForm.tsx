@@ -2,10 +2,10 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SUPABASE_CONFIGURED } from "@/lib/use-session";
 
-/** Magic-link sign-in. The link returns to /login, which then forwards to `redirectTo`. */
-export function SignInForm({ redirectTo = "" }: { redirectTo?: string }) {
+/** Password sign-in for an account already provisioned in Supabase Auth. */
+export function SignInForm() {
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -14,23 +14,19 @@ export function SignInForm({ redirectTo = "" }: { redirectTo?: string }) {
     setBusy(true);
     setError("");
     try {
-      const target = redirectTo
-        ? `${window.location.origin}/login?redirect=${encodeURIComponent(redirectTo)}`
-        : `${window.location.origin}/login`;
-      const { error: signInError } = await supabase.auth.signInWithOtp({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
-        options: { emailRedirectTo: target, shouldCreateUser: false },
+        password,
       });
       if (signInError) {
         throw new Error(
-          /signups? not allowed/i.test(signInError.message)
-            ? "This email isn't provisioned yet. Ask a LocalGrow admin to create your account."
+          /invalid login credentials/i.test(signInError.message)
+            ? "Email or password is incorrect."
             : signInError.message,
         );
       }
-      setSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not send the sign-in link.");
+      setError(e instanceof Error ? e.message : "Could not sign in.");
     } finally {
       setBusy(false);
     }
@@ -52,12 +48,7 @@ export function SignInForm({ redirectTo = "" }: { redirectTo?: string }) {
           {error}
         </p>
       )}
-      {sent && (
-        <p role="status" className="rounded-lg bg-status-green-soft p-3 text-sm text-status-green">
-          Sign-in link sent to {email.trim()}. Open it in this browser to continue.
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2">
+      <div className="space-y-3">
         <label className="sr-only" htmlFor="signin-email">
           Email address
         </label>
@@ -71,13 +62,26 @@ export function SignInForm({ redirectTo = "" }: { redirectTo?: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <button
-          disabled={busy}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          {busy ? "Sending…" : sent ? "Send again" : "Send sign-in link"}
-        </button>
+        <label className="sr-only" htmlFor="signin-password">
+          Password
+        </label>
+        <input
+          id="signin-password"
+          className="field w-full"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </div>
+      <button
+        disabled={busy}
+        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+      >
+        {busy ? "Signing in…" : "Sign in"}
+      </button>
     </form>
   );
 }
