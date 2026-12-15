@@ -1,11 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { AppShell } from "@/components/lg/Shell";
+import { supabase } from "@/integrations/supabase/client";
 import {
   DASHBOARD_ROLE_LABEL,
   DASHBOARD_ROLE_VALUES,
+  PROVISIONABLE_ROLE_VALUES,
   type DashboardRole,
+  type ProvisionableDashboardRole,
+  workspaceRoleForDashboardRole,
 } from "@/lib/dashboard-roles";
 import {
   listUserProfiles,
@@ -34,6 +39,11 @@ function Admin() {
   const [savingId, setSavingId] = useState("");
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
+  const [inviteRole, setInviteRole] = useState<ProvisionableDashboardRole>("buyer");
+  const [inviting, setInviting] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const loadProfiles = useCallback(async () => {
     setLoading(true);
@@ -76,18 +86,147 @@ function Admin() {
     }
   }
 
+  async function inviteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setInviting(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data, error: inviteError } = await supabase.functions.invoke<{
+        email: string;
+        role: ProvisionableDashboardRole;
+      }>("admin-provision-user", {
+        body: {
+          email: inviteEmail.trim(),
+          displayName: inviteName.trim(),
+          role: inviteRole,
+        },
+      });
+      if (inviteError) {
+        if (inviteError instanceof FunctionsHttpError) {
+          let message = inviteError.message;
+          try {
+            const payload: unknown = await inviteError.context.json();
+            if (
+              payload &&
+              typeof payload === "object" &&
+              "error" in payload &&
+              typeof payload.error === "string"
+            ) {
+              message = payload.error;
+            }
+          } catch {
+            // Keep the Functions error when the response is not JSON.
+          }
+          throw new Error(message);
+        }
+        throw inviteError;
+      }
+      if (!data?.email) throw new Error("The invitation service returned no account details.");
+
+      setInviteEmail("");
+      setInviteName("");
+      setNotice(
+        `Invitation sent to ${data.email}. They can set a password from the email, then sign in with email and password.`,
+      );
+      await loadProfiles();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send this account invitation.");
+    } finally {
+      setInviting(false);
+    }
+  }
+
   return (
     <AppShell
       role="admin"
       wide
       title="User management"
-      subtitle="Review existing accounts and assign one workspace role to each."
+      subtitle="Invite accounts and assign one workspace role to each."
     >
       <section className="card-surface mb-5 p-5">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Existing Supabase Auth accounts are preserved. Accounts without a role are assigned to the
-          farmer workspace; administrators can change roles here.
+          Public sign-up creates farmer accounts. Invite other account types here; invitation links
+          are for initial password setup, and sign-in remains email and password. Existing Supabase
+          Auth accounts are preserved.
         </p>
+      </section>
+
+      <section className="card-surface mb-5 p-5" aria-labelledby="invite-account-title">
+        <div>
+          <h2 id="invite-account-title" className="font-display text-xl font-semibold">
+            Invite an account
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            The recipient sets their password from the invitation email. Already-registered users
+            can be assigned a role in the account list below.
+          </p>
+        </div>
+        <form
+          onSubmit={(event) => void inviteAccount(event)}
+          className="mt-4 grid items-end gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(10rem,0.8fr)_auto]"
+        >
+          <label className="min-w-0 text-sm font-medium" htmlFor="invite-email">
+            Email address
+            <input
+              id="invite-email"
+              className="field mt-1.5"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+              value={inviteEmail}
+              onChange={(event) => setInviteEmail(event.currentTarget.value)}
+            />
+          </label>
+          <label className="min-w-0 text-sm font-medium" htmlFor="invite-name">
+            Name <span className="font-normal text-muted-foreground">(optional)</span>
+            <input
+              id="invite-name"
+              className="field mt-1.5"
+              type="text"
+              autoComplete="name"
+              maxLength={120}
+              value={inviteName}
+              onChange={(event) => setInviteName(event.currentTarget.value)}
+            />
+          </label>
+          <label className="min-w-0 text-sm font-medium" htmlFor="invite-role">
+            Workspace role
+            <select
+              id="invite-role"
+              className="field mt-1.5"
+              value={inviteRole}
+              onChange={(event) => {
+                const nextRole = PROVISIONABLE_ROLE_VALUES.find(
+                  (role) => role === event.currentTarget.value,
+                );
+                if (nextRole) setInviteRole(nextRole);
+              }}
+            >
+              {PROVISIONABLE_ROLE_VALUES.map((role) => (
+                <option key={role} value={role}>
+                  {DASHBOARD_ROLE_LABEL[workspaceRoleForDashboardRole(role)]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            disabled={inviting}
+            className="min-h-11 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {inviting ? "Sending…" : "Send invitation"}
+          </button>
+        </form>
+        {notice && (
+          <p
+            role="status"
+            className="mt-4 rounded-lg bg-leaf-soft p-3 text-sm text-secondary-foreground"
+          >
+            {notice}
+          </p>
+        )}
       </section>
 
       {error && (

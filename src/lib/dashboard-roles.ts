@@ -8,7 +8,17 @@ export const DASHBOARD_ROLE_VALUES = [
   "operator",
 ] as const;
 
+export const PROVISIONABLE_ROLE_VALUES = [
+  "buyer",
+  "institution",
+  "admin",
+  "officer",
+  "marketplace",
+  "operator",
+] as const;
+
 export type DashboardRole = (typeof DASHBOARD_ROLE_VALUES)[number];
+export type ProvisionableDashboardRole = (typeof PROVISIONABLE_ROLE_VALUES)[number];
 export type WorkspaceRole = Exclude<DashboardRole, "operator"> | "switchboard";
 export type NavItem = { label: string; to: string };
 

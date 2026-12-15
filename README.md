@@ -45,23 +45,23 @@ Farmers may hold more land than they cultivate when demand is uncertain. LocalGr
 
 ## Screens
 
-| Path                             | Purpose                                                                                                                    |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `/`                              | Public landing page with links to the demo, switchboard sign-in, role views, and pilot contact                            |
-| `/demo`                          | Public, read-only explanation of the switchboard workflow; no sample rows are loaded                                        |
-| `/login`                         | Email/password and Google sign-in; public email/password sign-up creates farmer accounts                                    |
-| `/farmer`                        | Protected farmer workspace; data appears when verified records are connected                                                |
-| `/farmer/assessment`             | Protected assessment workspace; no seeded farmer or assessment records                                                      |
-| `/farmer/plan`                   | Protected improvement-plan workspace; no seeded farmer records                                                             |
-| `/farmer/payments`               | Protected payment-information workspace; LocalGrow does not process payments                                                |
-| `/production`                    | Protected production workspace; no seeded cycles or supply records                                                          |
-| `/buyer`                         | Protected buyer workspace; no seeded accounts or requirements                                                              |
-| `/buyer/matching`                | Protected matching workspace; no seeded matches                                                                             |
-| `/segments`                      | Buyer segment standards and requirements                                                                                   |
-| `/institution`                   | Protected institutional workspace; no seeded impact or portfolio metrics                                                   |
-| `/institution/farmers/$farmerId` | Protected farmer profile; only connected, authorized data may appear                                                        |
-| `/admin`                         | Protected user management and dashboard-role assignment                                                                    |
-| `/switchboard`                   | Authenticated operator console for staging CSV imports, reviewing validation issues and publishing aggregate pilot outputs |
+| Path                             | Purpose                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/`                              | Public landing page with links to the demo, switchboard sign-in, role views, and pilot contact                                |
+| `/demo`                          | Public, read-only explanation of the switchboard workflow; no sample rows are loaded                                          |
+| `/login`                         | Email/password and Google sign-in; public email/password sign-up creates farmer accounts                                      |
+| `/farmer`                        | Protected farmer workspace; data appears when verified records are connected                                                  |
+| `/farmer/assessment`             | Protected assessment workspace; no seeded farmer or assessment records                                                        |
+| `/farmer/plan`                   | Protected improvement-plan workspace; no seeded farmer records                                                                |
+| `/farmer/payments`               | Protected payment-information workspace; LocalGrow does not process payments                                                  |
+| `/production`                    | Protected production board showing approved crop/month aggregates; empty until production CSV records are approved            |
+| `/buyer`                         | Protected buyer workspace; no seeded accounts or requirements                                                                 |
+| `/buyer/matching`                | Protected matching workspace; no seeded matches                                                                               |
+| `/segments`                      | Buyer segment standards and requirements                                                                                      |
+| `/institution`                   | Protected institutional workspace with approved aggregate observations and production summaries; no farmer identities exposed |
+| `/institution/farmers/$farmerId` | Protected farmer profile; only connected, authorized data may appear                                                          |
+| `/admin`                         | Protected user management, role assignment, and invitations for non-farmer accounts                                           |
+| `/switchboard`                   | Authenticated operator console for staging CSV imports, reviewing validation issues and publishing aggregate pilot outputs    |
 
 The public walkthrough does not require Supabase and does not load sample records. The Statistics Botswana discovery questionnaire is a separate discussion handout at [`docs/partner/statistics-botswana-questionnaire.md`](docs/partner/statistics-botswana-questionnaire.md), not an app route or submission form. See [`docs/DEMO-DEPLOYMENT.md`](docs/DEMO-DEPLOYMENT.md) and [`docs/ACCESS.md`](docs/ACCESS.md) for deployment and account setup.
 
@@ -73,9 +73,9 @@ User-facing farmer, buyer, programme, production, assessment, lab, payment, and 
 
 The switchboard defines two initial CSV contracts: aggregate observations (`geography,period,indicator,value,unit`) and production cycles (`farmerId,crop,harvestStart,harvestEnd,volumeKg,supplyStatus`). Its code supports mapping, cleaning, validation, staging, and review; no partner feed or preloaded dataset is connected. Only mapped columns and their source-header mapping are sent to the server; unmapped data remains in the browser. Re-imports are idempotent by file/mapping/schema and canonical-record hash. Corrected records are retained in import history; approved outputs use the latest approved version of each canonical record key.
 
-The migration `supabase/migrations/20261212120000_switchboard_pipeline.sql` is applied to the linked Supabase project, which is marked production. The new profile/role migration is additive and must be applied only after verifying a non-production project. Create a separate staging project before testing auth or imports. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` in the appropriate build and server environments. The server uses the authenticated user's token and database row-level policies; it does not use a service-role key for switchboard reads or writes.
+The migrations `20261212120000_switchboard_pipeline.sql`, `20261215120000_user_profiles_and_roles.sql`, and `20261215130000_production_board.sql` are applied to the linked production Supabase project, with the user's authorization for account/data activation. The existing Auth user was preserved and backfilled as the admin. Use a separate staging project for exploratory tests and test accounts. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` in the appropriate build and server environments. Switchboard reads/writes use the signed-in user's token and row-level policies. The admin invitation Edge Function uses Supabase's built-in server-side service role and validates the caller's bearer token and admin role; no service-role key is exposed to Vercel.
 
-The farmer-level, buyer, readiness, land, PHL, and matching workspaces show empty states; they are not populated from assumed or unlinked records. The new user-profile and role migration is not applied. The linked Supabase project is marked production; do not apply the migration or change its Auth settings without explicit approval.
+Farmer-level, buyer, readiness, land, PHL, and matching workspaces remain empty until verified records are connected. Approved aggregate observations and production-cycle summaries can populate the institution and production views; no real CSV has been imported yet. Production Auth has email/password and Google enabled, public sign-up enabled, and email confirmation required. The linked project is production; avoid exploratory account or data tests there.
 
 The `localgrow-alt` project is deployed on Vercel at <https://localgrow-alt.vercel.app> using Nitro's Vercel preset. The `deploy:cloudflare` and `preview` scripts remain Cloudflare/Wrangler-specific and do not validate Vercel. Email/password sign-in does not require Supabase Auth redirect URLs; Google OAuth requires the app origin to be allowlisted. Before a live pilot, test least-privilege roles in a separate staging project, agree source-data permissions and retention, and establish monitoring plus backup/restore procedures.
 

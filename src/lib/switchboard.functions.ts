@@ -54,6 +54,16 @@ const batchSchema = z.object({
   rejected_at: z.string().nullable(),
 }) satisfies z.ZodType<SwitchboardBatchSummary>;
 
+const productionBoardItemSchema = z.object({
+  crop: z.string(),
+  harvestMonth: z.string(),
+  cycles: z.number().int(),
+  forecastKg: z.number(),
+  source: z.string(),
+  asOf: z.string().nullable(),
+  calculationVersion: z.string(),
+});
+
 const dashboardSchema = z.object({
   role: switchboardRoleSchema,
   batchCounts: z.object({
@@ -76,18 +86,10 @@ const dashboardSchema = z.object({
       sourceRow: z.number().int().positive(),
     }),
   ),
-  productionByCropAndMonth: z.array(
-    z.object({
-      crop: z.string(),
-      harvestMonth: z.string(),
-      cycles: z.number().int(),
-      forecastKg: z.number(),
-      source: z.string(),
-      asOf: z.string().nullable(),
-      calculationVersion: z.string(),
-    }),
-  ),
+  productionByCropAndMonth: z.array(productionBoardItemSchema),
 }) satisfies z.ZodType<SwitchboardDashboard>;
+
+const productionBoardSchema = z.array(productionBoardItemSchema);
 
 const approvalResultSchema = z.object({
   batchId: z.string().uuid(),
@@ -128,6 +130,16 @@ export const getSwitchboardDashboard = createServerFn({ method: "GET" })
   .handler(async () => {
     const result = await postgrest("rpc/switchboard_get_dashboard", { method: "POST", body: "{}" });
     return dashboardSchema.parse(result);
+  });
+
+export const getApprovedProductionBoard = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const result = await postgrest("rpc/localgrow_get_production_board", {
+      method: "POST",
+      body: "{}",
+    });
+    return productionBoardSchema.parse(result);
   });
 
 export const listSwitchboardBatches = createServerFn({ method: "GET" })

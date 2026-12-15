@@ -4,16 +4,16 @@ LocalGrow supports email/password and Google sign-in through Supabase Auth. Publ
 
 ## Database setup
 
-Apply `supabase/migrations/20261215120000_user_profiles_and_roles.sql` only to a non-production Supabase project first. The linked project is marked production; do not apply this migration or change its Auth settings without explicit approval.
+The user explicitly authorized additive account/data activation on the existing production Supabase project. Both `20261215120000_user_profiles_and_roles.sql` and `20261215130000_production_board.sql` have been applied there. The existing Auth account was preserved and backfilled as the administrator; verification found one Auth user, one profile, and one admin. No test account or invitation was created.
 
 The migration creates `public.user_profiles`, adds a profile for each existing Auth user without deleting or changing the Auth account, and installs a trigger for future sign-ups. Existing switchboard roles map to app roles as follows:
 
 | Existing `switchboard_members.role` | `user_profiles.dashboard_role` |
-|---|---|
-| `admin` | `admin` |
-| `operator` | `operator` |
-| `partner_viewer` | `institution` |
-| no membership | `farmer` |
+| ----------------------------------- | ------------------------------ |
+| `admin`                             | `admin`                        |
+| `operator`                          | `operator`                     |
+| `partner_viewer`                    | `institution`                  |
+| no membership                       | `farmer`                       |
 
 New sign-ups default to `farmer`. The admin interface changes the profile role through a security-definer RPC; `admin`, `operator`, and `institution` roles are synchronized with the existing switchboard permissions. Other app roles do not receive switchboard membership. Admins cannot remove their own administrator role through the interface or RPC.
 
@@ -21,18 +21,20 @@ Institution accounts map to the existing `partner_viewer` switchboard role and a
 
 ## Supabase Auth configuration
 
-In the Supabase project dashboard:
+Production currently has email/password and Google enabled, public sign-up enabled, and email confirmation required. The Site URL is `https://localgrow-alt.vercel.app`; the app origin and `/login` are in the redirect allowlist. These are verified project settings, not defaults guaranteed in another environment.
 
-1. Under **Authentication → Sign In / Providers → Email**, disable email confirmation for the selected account policy. If it remains enabled, Supabase requires the user to confirm their address before the first session; the app displays a confirmation notice.
-2. Enable **Google** under **Authentication → Sign In / Providers**. Configure the OAuth client ID and secret in Supabase; never put the secret in app code or commit it.
-3. Under **Authentication → URL Configuration**, set the Site URL to the exact app origin and add exact redirect URLs ending in `/login`, for example `http://localhost:5173/login` and `https://localgrow-alt.vercel.app/login`. Add each preview origin individually when needed; avoid broad wildcard allowlists.
-4. In the Google OAuth client, add Supabase's callback URL, `https://<project-ref>.supabase.co/auth/v1/callback`, as an authorized redirect URI. Supabase shows the project-specific value in its Google provider settings.
+For another Supabase project:
+
+1. Configure the email confirmation policy intentionally. When enabled, users must confirm their address before their first session; the app displays a confirmation notice.
+2. Enable **Google** and configure the OAuth client ID and secret in Supabase; never put the secret in app code or commit it.
+3. Set the Site URL to the exact app origin and add exact redirect URLs ending in `/login`. Add preview origins individually; avoid broad wildcard allowlists.
+4. In the Google OAuth client, add Supabase's callback URL, `https://<project-ref>.supabase.co/auth/v1/callback`, as an authorized redirect URI.
 
 The app's Google OAuth flow redirects back to the current origin's `/login` route. Email/password sign-in itself does not need a redirect URL. Password recovery is not included in this phase.
 
 ## Bootstrap the first administrator
 
-When no administrator exists, use the Supabase SQL editor for the non-production project after applying the migration. Replace the placeholder email with the exact existing Auth user's email, then verify both statements affected one account:
+The current production project already has an administrator. For a separate environment with no administrator, use the SQL editor after applying the profile migration. Replace the placeholder email with the exact existing Auth user's email, then verify the statements affect one account:
 
 ```sql
 begin;
@@ -53,11 +55,11 @@ on conflict (user_id) do update set role = excluded.role;
 commit;
 ```
 
-After an administrator exists, assign roles from **Admin → User management**. The admin list is limited to the first 500 profiles.
+After an administrator exists, assign roles or invite non-farmer accounts from **Admin → User management**. Invitations are sent by the deployed `admin-provision-user` Supabase Edge Function; the recipient sets a password through the invitation flow. No invitation has been sent during activation. The admin list is limited to the first 500 profiles.
 
 ## Environment
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the client build, plus `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions. The server forwards the signed-in user's access token and relies on row-level security; it does not need a service-role key.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the client build, plus `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server functions. The switchboard server functions forward the signed-in user's access token and rely on row-level security. The invitation Edge Function uses Supabase's built-in server-side service role; no service-role key is stored in Vercel or client code. Its gateway JWT check is disabled to support CORS preflight, so the handler validates the bearer token and requires the caller's admin role itself.
 
 ## Rollback
 

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/lg/Shell";
+import { SwitchboardPortfolioPanel } from "@/components/lg/SwitchboardPortfolioPanel";
 import { WorkspaceEmptyState } from "@/components/lg/WorkspaceEmptyState";
 
 export const Route = createFileRoute("/institution/")({
@@ -15,11 +16,12 @@ function InstitutionHome() {
       role="institution"
       wide
       title="Partner workspace"
-      subtitle="Approved portfolio and programme information."
+      subtitle="Approved aggregate statistics and production summaries."
     >
+      <SwitchboardPortfolioPanel variant="institution" />
       <WorkspaceEmptyState
-        title="No partner portfolio is connected"
-        description="Portfolio records and programme reporting will appear here when an authorized source is connected. No sample farmer, programme, or impact figures are shown."
+        title="No farmer-level partner portfolio is connected"
+        description="Individual farmer profiles and programme reporting remain unavailable until an authorized farmer-level data source is connected. No sample farmer or impact figures are shown."
       />
     </AppShell>
   );

@@ -99,6 +99,8 @@ export interface SwitchboardDashboard {
   }[];
 }
 
+export type ProductionBoardItem = SwitchboardDashboard["productionByCropAndMonth"][number];
+
 export const DATASET_SPECS: Record<
   DatasetKey,
   { sourceId: string; label: string; fields: { key: string; label: string; required: boolean }[] }

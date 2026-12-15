@@ -9,18 +9,18 @@
 
 ## Executive handoff
 
-The current source implements email/password and Google authentication, farmer-only public sign-up, single-role workspace authorization, admin role management, and removal of user-facing synthetic records. Public `/` and `/demo` remain available; all workspaces are protected. Domain schemas, calculations, and CSV pipeline code remain for later real-data integration. There is no live Statistics Botswana integration, verified farmer dataset, or production-ready partner data service.
+The current source implements email/password and Google authentication, farmer-only public sign-up, single-role workspace authorization, admin role management and non-farmer invitations, plus removal of user-facing synthetic records. Approved aggregate observations and production-cycle summaries can feed institution and production views; farmer-level workspaces remain empty until verified data is connected. There is no live Statistics Botswana integration or verified farmer dataset.
 
-Commit `69a7778` is pushed to `auth-user-roles`. The last recorded deployment was Ready at `https://localgrow-alt.vercel.app`, but it predates the current auth and data-removal changes and may still show the older synthetic experience. No deployment was made. The profile/role migration and provider configuration have not been applied to the production-linked Supabase project.
+The user explicitly authorized additive account/data activation on the existing production Supabase project. Both profile/role and production-board migrations are applied; the existing Auth account was preserved and backfilled as admin. Production email/password and Google are enabled, public signup is enabled, and email confirmation is required. The `admin-provision-user` Edge Function is deployed and rejects unauthenticated requests. No invitation or CSV import was performed.
 
-Preserve all existing user changes. The active environment reports this as a folder-backed session without version-control access; do not claim a current branch, commit, push, or deployment unless verified.
+The latest source changes are on `auth-user-roles`; verify the current commit and Vercel deployment below before relying on them. Keep the existing private repo and production project; use a separate Supabase staging project for exploratory testing. Never claim that authenticated user journeys or real-data output were verified without evidence.
 
 ## Read this before relying on older project notes
 
 - [`history.md`](history.md) is the detailed historical record this handover extends. It captures the original Lovable project, product direction, Supabase work, Field Signal visual redesign, and prior validation. Its snapshot predates the alternate repository and its deployment.
 - [`README.md`](README.md), [`roadmap.md`](roadmap.md), [`bible.md`](bible.md), and [`docs/DEMO-DEPLOYMENT.md`](docs/DEMO-DEPLOYMENT.md) contain architecture, product constraints, and current deployment notes. [`history.md`](history.md) remains chronological and includes older snapshots that predate `localgrow-alt`.
 - The prior plan was drafted in the Copilot session state at `C:\Users\Taylith\.copilot\session-state\40dd3d6f-044e-431e-81fa-63e6be3b4c1d\plan.md`. It preserves the broader data-switchboard pilot roadmap and adds the approved product-surface amendment. This handover reproduces the amendment so it remains usable outside that session.
-- The user's latest scope is users first; broader dashboard API/data-service and CSV service work are later phases. The approved data-surface change removes user-facing synthetic records while retaining schemas and calculation logic.
+- The latest scope is to activate real accounts, admin provisioning, and the initial CSV-backed aggregate surfaces while removing user-facing synthetic records. Broader farmer-level data services, partner connectors, and cross-dashboard calculations remain later phases.
 - [`AGENTS.md`](AGENTS.md) is the repository instruction file. It now forbids generated baselines and synthetic user-facing records and requires history-dependent calculations to use supplied source records. The project is connected to Lovable: do not rewrite published history.
 
 ## Previously recorded repository and deployment details (not re-verified here)
@@ -30,14 +30,14 @@ Preserve all existing user changes. The active environment reports this as a fol
 | Workspace                      | `C:\Users\Taylith\workspaces\localgrow-alt`                                                                                                                   |
 | Remote                         | `https://github.com/luxraye/experimental.git`                                                                                                                 |
 | Repository visibility          | Private                                                                                                                                                       |
-| Branch                          | `auth-user-roles` (tracking `origin/auth-user-roles`)                                                                                                         |
-| Auth/data commit                | `69a7778 Implement user roles and remove seeded data`                                                                                                         |
+| Branch                         | `auth-user-roles` (tracking `origin/auth-user-roles`)                                                                                                         |
+| Auth/data commit               | `69a7778 Implement user roles and remove seeded data`                                                                                                         |
 | Previous pushed baseline       | `42f2fed Soften onboarding access check state` (historical)                                                                                                   |
 | Previous commits               | `6dd8061 Show active demo stage evidence`; `fd25f9d Use email and password for LocalGrow sign-in`; `ce24b24 Prepare LocalGrow experimental Vercel deployment` |
 | Vercel project                 | `luxrayes-projects/localgrow-alt`                                                                                                                             |
 | Production alias               | <https://localgrow-alt.vercel.app>                                                                                                                            |
-| Last inspected deployment      | <https://localgrow-4l0e9p9ow-luxrayes-projects.vercel.app>                                                                                                    |
-| Last verified deployment state | Ready; it predates the current auth and data-removal changes                                                                                                   |
+| Last inspected deployment      | Update with the current Vercel deployment URL and state                                                                                                       |
+| Last verified deployment state | Check the current deployment; do not rely on the older deployment listed in `history.md`                                                                      |
 | Local environment files        | `.env.local` is present; its contents were not read or copied                                                                                                 |
 
 `vite.config.ts` selects Nitro's `vercel` preset. The package `deploy` script uses `vercel deploy --prod`; `deploy:cloudflare` and `preview` are still Cloudflare/Wrangler-specific and do not verify Vercel compatibility.
@@ -52,7 +52,7 @@ LocalGrow coordinates horticultural readiness, supply, buyer requirements, and a
 - There is no live Statistics Botswana, NARDI, BAITS, buyer, or payment-system integration. References to these organizations do not imply endorsement or agreement.
 - Partner data must not be used until source ownership, sharing permissions, schema, permitted output grain, and retention are agreed.
 - Do not connect farmer-level identities to partner aggregates without a reviewed identity crosswalk and approved source fields.
-- The linked Supabase project is marked production. The user asked to reuse the same Supabase project for initial deployment/testing, with only one LocalGrow version expected to remain up eventually. Do not run exploratory or sensitive imports against it; create a separate staging project first.
+- The linked Supabase project is production and was explicitly authorized for the additive account/data migration. Do not use it for exploratory account tests or sample imports; create a separate staging project for those tasks.
 
 ## Current application architecture
 
@@ -68,23 +68,25 @@ Important locations:
 - `src/lib/pipeline/` contains CSV table repair, cleaning, and pipeline orchestration.
 - `src/lib/switchboard.functions.ts` contains server-side switchboard operations.
 - `supabase/migrations/20261212120000_switchboard_pipeline.sql` defines the switchboard schema and policies. The migration was applied to the linked production project according to `history.md` and current project docs.
-- `supabase/migrations/20261215120000_user_profiles_and_roles.sql` adds the account profile table, role backfill/trigger, RLS policy, and role-management RPC. It has not been applied; the linked project is marked production.
+- `supabase/migrations/20261215120000_user_profiles_and_roles.sql` adds the account profile table, role backfill/trigger, RLS policy, and role-management RPC; it is applied to the authorized production project.
 - `public/images/` contains locally bundled stock-photo derivatives; preserve `docs/IMAGE-CREDITS.md` attribution and the disclaimer that photos are illustrative.
 
 ### Key routes and behavior
 
-| Route                                                                                    | Current purpose / important caveat                                                                                                                                                              |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                                                                      | Public product landing page with Demo, Switchboard, Sign in, and a “Request a pilot conversation” contact section.                                                                              |
-| `/demo`                                                                                  | Public workflow explanation without sample rows; its pilot CTA links to `/#pilot-contact`.                                                                                                    |
-| `/login`                                                                                 | Email/password and Google sign-in; email/password public sign-up creates farmer accounts only.                                                                                                  |
-| `/switchboard`                                                                           | Bounded CSV import, mapping, validation, staging, review, approval/rejection, and aggregate output workflows. Server actions require authenticated roles and RLS.                               |
-| `/segments`                                                                              | Buyer standards and readiness by segment; keep this task-oriented app content.                                                                                                                  |
-| `docs/partner/statistics-botswana-questionnaire.md`                                      | Separate 15-question partner discussion handout; it is not an application route or submission form.                                                                                             |
-| `docs/pitch/field-notes.md`                                                              | Internal pitch notes moved out of the app shell; claims remain unverified without supporting sources.                                                                                           |
-| `/admin/onboard`                                                                         | Protected placeholder with an empty state; farmer intake/API persistence is not connected.                                                                                                    |
-| `/farmer`, `/buyer`, `/officer`, `/institution`, `/production`, `/marketplace`           | Protected role workspaces with honest empty states until verified records are connected.                                                                                                       |
-| `/admin`                                                                                 | Protected user listing and dashboard-role assignment for administrators.                                                                                                                       |
+| Route                                               | Current purpose / important caveat                                                                                                                                |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                 | Public product landing page with Demo, Switchboard, Sign in, and a “Request a pilot conversation” contact section.                                                |
+| `/demo`                                             | Public workflow explanation without sample rows; its pilot CTA links to `/#pilot-contact`.                                                                        |
+| `/login`                                            | Email/password and Google sign-in; email/password public sign-up creates farmer accounts only.                                                                    |
+| `/switchboard`                                      | Bounded CSV import, mapping, validation, staging, review, approval/rejection, and aggregate output workflows. Server actions require authenticated roles and RLS. |
+| `/segments`                                         | Buyer standards and readiness by segment; keep this task-oriented app content.                                                                                    |
+| `docs/partner/statistics-botswana-questionnaire.md` | Separate 15-question partner discussion handout; it is not an application route or submission form.                                                               |
+| `docs/pitch/field-notes.md`                         | Internal pitch notes moved out of the app shell; claims remain unverified without supporting sources.                                                             |
+| `/admin/onboard`                                    | Protected placeholder with an empty state; farmer intake/API persistence is not connected.                                                                        |
+| `/farmer`, `/buyer`, `/officer`, `/marketplace`     | Protected role workspaces with honest empty states until verified records are connected.                                                                          |
+| `/institution`                                      | Protected aggregate observations and production summaries; farmer identities are not exposed in these outputs.                                                    |
+| `/production`                                       | Protected aggregate board showing approved crop/month summaries; empty until production-cycle CSV records are approved.                                           |
+| `/admin`                                            | Protected user listing, role assignment, and non-farmer invitations for administrators.                                                                           |
 
 ## Recent completed work
 
@@ -94,12 +96,12 @@ Important locations:
 - The current source adds email/password sign-up/sign-in and Google OAuth. Public email/password sign-up creates farmer accounts only; Google accounts receive the farmer default from the auth-user trigger.
 - Every account has one dashboard role. An administrator assigns other roles through `/admin`; role lookup and updates are server functions backed by the new RPC.
 - Workspace pages verify both session and role. `/` and `/demo` remain public. Client-side localStorage role switching has been removed.
-- Existing Supabase Auth users are preserved and backfilled by the new migration; no Auth account is deleted or replaced.
+- Existing Supabase Auth users were preserved and backfilled by the applied migration; verification found one Auth user, one profile, and one admin.
 - Password sign-in itself does not need a redirect URL. Google OAuth requires its callback and exact app origins to be configured in Supabase. Email confirmation is a project setting, not changed by app code.
-- The user previously reported an admin account was provisioned/elevated; this was not independently verified. Do not rely on that report as test evidence.
+- Production email/password and Google sign-in are enabled, public signup is enabled, and email confirmation is required. The production Site URL and app redirect URLs are configured for `https://localgrow-alt.vercel.app`.
 - The four Supabase values used by the app are `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. Never add a service-role key to client code or expose credentials.
 - `docs/ACCESS.md` describes role mappings, bootstrap guidance, provider settings, and rollback. The app forwards the signed-in user's token for server operations and relies on row-level security.
-- `supabase/migrations/20261215120000_user_profiles_and_roles.sql` is not applied. The linked project is marked production; create/use separate staging before migration or provider setup. Do not change production Auth settings or apply the migration without approval.
+- `supabase/migrations/20261215120000_user_profiles_and_roles.sql` and `supabase/migrations/20261215130000_production_board.sql` are applied to production under the user's authorization. Use a separate staging project for further exploratory migration/auth/import testing.
 
 ### Demo walkthrough
 
@@ -116,19 +118,18 @@ Important locations:
 - Verification passed: `npm run typecheck`, targeted ESLint on `Shell.tsx`, `npm test` (28 tests), and `npm run build`.
 - Vercel production deployment from this commit was inspected as Ready. The browser canvas used for `/admin/onboard` was signed out, so the transient spinner state was not directly observed on the production account; the deployed signed-out fallback loaded.
 
-### Latest source update: accounts and removal of seeded records
+### Latest source and production activation
 
-This is the newest source state and supersedes older descriptions below that say self-service registration is disabled or the public demo contains sample rows.
+This update supersedes earlier statements in this handover that the profile migration, provider setup, invitations, production board, or Vercel deployment were pending.
 
-- Role policy: farmer-only public sign-up; one role per account; admins assign all other roles. All workspace paths require an authenticated session and matching assigned role. `/` and `/demo` remain public.
-- Partner-viewer/institution accounts are restricted to the aggregate partner dashboard and switchboard; route matching is exact except for the explicit admin farmer-detail route.
-- Auth: email/password and Google OAuth code is implemented. No Supabase provider setting has been changed. Account confirmation behavior depends on the external Supabase setting.
-- Data: user-facing fixture data and baseline metrics were removed. Schemas, pipeline functions, and calculations remain. `src/lib/pipeline/fixtures/` holds test-only CSVs; `public/samples/` contains blank templates.
-- Land calculations: current utilization requires supplied farmer values; activation/history metrics require a complete set of dated source records. Empty or incomplete history returns unavailable values, not fabricated zeros.
-- Migration: `supabase/migrations/20261215120000_user_profiles_and_roles.sql` is new and untested against a live database. It backfills profile rows without altering existing Auth users. It must not be applied to the production-linked Supabase project without explicit approval.
-- Updated documentation: `docs/ACCESS.md`, `docs/DEMO-DEPLOYMENT.md`, `README.md`, `PRODUCT.md`, `roadmap.md`, `bible.md`, `history.md`, this handover, `AGENTS.md`, the Statistics Botswana pitch brief, and the affected Impeccable surface briefs.
-- Validation completed in the current folder: `npm run typecheck` passed; targeted ESLint passed; `npm test` passed with 24 tests; `npm run build` passed using the Vercel Nitro preset.
-- No migration, Supabase provider setting, deployment, or live database test was performed. Current auth and role behavior still needs staging integration tests. The recorded Vercel deployment may still show the older sample-data UI.
+- Role policy: farmer-only public sign-up; one role per account; admins assign other roles. All workspace paths require an authenticated session and matching assigned role. `/` and `/demo` remain public.
+- Institution accounts see approved aggregate observations and production summaries. The `/production` board exposes crop/month aggregates only; farmer identities are not returned in those views.
+- Auth: email/password and Google are enabled in production. Public signup is enabled and email confirmation is required. The Site URL and app redirect URLs are configured for the production origin.
+- Admins can update roles and invite non-farmer accounts. `supabase/functions/admin-provision-user/index.ts` independently validates the caller token and admin role. The deployed function returned HTTP 204 for allowed-origin preflight and HTTP 401 without a user token. No invitation was sent.
+- Both `20261215120000_user_profiles_and_roles.sql` and `20261215130000_production_board.sql` are applied to production. The existing Auth user was preserved and backfilled as admin; verification found one Auth user, one profile, and one admin.
+- No real CSV has been imported. Approved records may feed the aggregate institution and production views; farmer-level outputs remain unavailable until verified individual records and appropriate mappings exist.
+- User-facing fixture data and baseline metrics are removed. `src/lib/pipeline/fixtures/` holds test-only CSVs; `public/samples/` contains blank templates. Land/history calculations require complete dated source records.
+- `npm run typecheck`, targeted ESLint, `npm test` (24 tests), and `npm run build` passed. These checks do not prove authenticated browser flows or output correctness with real source data.
 
 ## Product-surface boundary implementation
 
@@ -208,7 +209,7 @@ Read [`history.md`](history.md) for the full chronology and source inventory. Th
 
 ## Validation and known tooling caveats
 
-Latest checks completed for the current source update:
+Latest checks completed for the account/data source update:
 
 ```text
 npm run typecheck
@@ -216,6 +217,8 @@ npx eslint <changed TypeScript files>
 npm test          # 24 tests passed
 npm run build     # Vercel-targeted Nitro build succeeded
 ```
+
+The deployed invitation endpoint also returned 204 for an allowed-origin preflight and 401 for a request without a user token. This does not verify a signed-in admin invitation or authenticated browser route.
 
 Other useful commands:
 
@@ -250,9 +253,9 @@ These are convenience panels in the current app session, not durable project res
 
 ## Continuation checklist for the next agent
 
-1. Read this handover, [`history.md`](history.md), [`AGENTS.md`](AGENTS.md), [`docs/ACCESS.md`](docs/ACCESS.md), and the latest account/data update in [`roadmap.md`](roadmap.md).
-2. Before integration tests, obtain a separate staging Supabase project. Review the migration against the existing switchboard schema, then test email/password and Google flows without altering existing Auth users.
-3. Verify role routing, admin role updates, self-demotion protection, switchboard access, and row-level policies in staging. Local tests and a successful build do not establish database behavior.
-4. Do not apply migrations, change production provider settings, push, or deploy without the required authorization. The last recorded live deployment predates the current source changes.
-5. The broader dashboard API/data service and CSV production integration remain outside the completed users-first phase.
-6. Report anything that cannot be verified. Do not claim partner access, admin behavior, real-data correctness, or authenticated loading behavior without evidence.
+1. Read this handover, [`history.md`](history.md), [`AGENTS.md`](AGENTS.md), [`docs/ACCESS.md`](docs/ACCESS.md), and [`roadmap.md`](roadmap.md); older history snapshots may predate the production activation described above.
+2. Verify authenticated admin pages and role changes only with an authorized admin session. No test invitation has been sent; do not send one without a selected recipient.
+3. Use a separate Supabase staging project for exploratory auth, permissions, and CSV lifecycle tests. Production already has the additive migrations and should not receive sample data.
+4. When a real CSV and source permissions are provided, verify the existing aggregate or production-cycle contract, stage/review/approve it, and confirm output provenance. Do not infer partner authorization.
+5. Farmer readiness, land/PHL/matching calculations, AI onboarding, partner connectors, monitoring, retention, and backup/restore remain outstanding; do not imply they are live.
+6. Report anything that cannot be verified. Do not claim partner access, real-data correctness, or authenticated loading behavior without evidence.
