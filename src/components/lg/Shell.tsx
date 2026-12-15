@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { MessageCircle, Smartphone } from "lucide-react";
+import { Loader2, MessageCircle, Smartphone } from "lucide-react";
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/lg/Brand";
 import { SignInForm } from "@/components/lg/SignInForm";
@@ -124,6 +124,7 @@ function AdminAppShell(props: AdminAppShellProps) {
   return (
     <AdminAccessPage
       state={access}
+      title={props.title}
       email={session?.user.email ?? null}
       onRetry={() => {
         setResult("checking");
@@ -135,10 +136,12 @@ function AdminAppShell(props: AdminAppShellProps) {
 
 function AdminAccessPage({
   state,
+  title,
   email,
   onRetry,
 }: {
   state: AdminAccess;
+  title: string;
   email: string | null;
   onRetry: () => void;
 }) {
@@ -151,9 +154,28 @@ function AdminAccessPage({
           <BrandLockup />
         </Link>
         <section className="card-surface mt-6 p-6">
-          <h1 className="font-display text-2xl font-semibold">Administrator access</h1>
-          <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-            {state === "checking" && "Verifying your account permissions…"}
+          <h1 className="font-display text-2xl font-semibold">
+            {state === "checking" ? title : "Administrator access"}
+          </h1>
+          <p
+            className={
+              state === "checking"
+                ? "mt-2 flex items-center gap-3 text-sm text-muted-foreground"
+                : "mt-2 text-sm text-muted-foreground"
+            }
+            role="status"
+            aria-live="polite"
+            aria-busy={state === "checking"}
+          >
+            {state === "checking" && (
+              <>
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none"
+                />
+                <span>Setting up your tools…</span>
+              </>
+            )}
             {state === "signed_out" &&
               (SUPABASE_CONFIGURED
                 ? "Sign in with your provisioned account to open this section."
