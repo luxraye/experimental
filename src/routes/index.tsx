@@ -150,14 +150,10 @@ function Landing() {
         </Link>
         <span className="lg-public-status">Agricultural data relay</span>
         <nav className="lg-public-nav-links" aria-label="Main navigation">
-          <Link to="/demo">Switchboard</Link>
-          <Link to="/partner-discovery" aria-label="Partner questions">
-            <span className="lg-home-nav-full">Partner questions</span>
-            <span className="lg-home-nav-compact">Questions</span>
-          </Link>
-          <Link to="/farmer" className="lg-nav-cta" aria-label="Open the platform">
-            <span className="lg-home-nav-full">Open the platform</span>
-            <span className="lg-home-nav-compact">Open app</span>
+          <Link to="/demo">Demo</Link>
+          <Link to="/switchboard">Switchboard</Link>
+          <Link to="/login" className="lg-nav-cta">
+            Sign in
             <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </nav>
@@ -360,21 +356,21 @@ function Landing() {
         </div>
       </section>
 
-      <section className="lg-home-section pt-0">
-        <div className="lg-partner-cta">
+      <section className="lg-home-section pt-0" id="pilot-contact">
+        <div className="lg-pilot-cta" aria-labelledby="pilot-contact-title">
           <div>
-            <h2>Start with the hand-off, not assumptions.</h2>
+            <h2 id="pilot-contact-title">Request a pilot conversation.</h2>
             <p>
-              A useful first pilot aligns ownership, schema, geography, identifiers, refresh cadence
-              and permitted outputs.
+              To discuss a potential LocalGrow pilot, contact Gift about source ownership, data
+              governance and a useful first scope.
             </p>
             <div className="lg-home-hero-actions">
-              <Link to="/partner-discovery" className="lg-button lg-button--signal">
-                Open partner questions <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link to="/demo" className="lg-button lg-button--outline">
-                Explore the walkthrough <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
+              <a href="mailto:giftjrnakedi@gmail.com" className="lg-button lg-button--signal">
+                Email giftjrnakedi@gmail.com <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <a href="tel:+26776891059" className="lg-button lg-button--outline">
+                Call +267 76891059 <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
             </div>
           </div>
           <PhotoPanel
@@ -388,7 +384,6 @@ function Landing() {
       <footer className="lg-public-footer">
         <BrandLockup compact />
         <p>LocalGrow coordinates agricultural readiness and data hand-offs.</p>
-        <p>Partner discovery: Statistics Botswana · NARDI</p>
       </footer>
     </main>
   );

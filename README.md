@@ -47,9 +47,9 @@ Farmers often hold much more land than they cultivate, because they can't be sur
 
 | Path                             | Purpose                                                                                                                    |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `/`                              | Public landing page with links to the switchboard walkthrough and role views                                               |
+| `/`                              | Public landing page with links to the demo, switchboard sign-in, role views, and pilot contact                            |
 | `/demo`                          | Public, read-only switchboard walkthrough using bundled synthetic rows                                                     |
-| `/partner-discovery`             | Browser-local Statistics Botswana integration questionnaire with print and export paths                                    |
+| `/login`                         | Email/password sign-in for provisioned Supabase accounts                                                                   |
 | `/farmer`                        | Farmer dashboard: segment readiness, top gaps, land utilization, payment routes                                            |
 | `/farmer/assessment`             | Segment-specific assessment across eight dimensions                                                                        |
 | `/farmer/plan`                   | Improvement plan: Gap → Action → Evidence → Target date → Status                                                           |
@@ -63,7 +63,7 @@ Farmers often hold much more land than they cultivate, because they can't be sur
 | `/admin`                         | Users, readiness framework, segment editor, audit trail                                                                    |
 | `/switchboard`                   | Authenticated operator console for staging CSV imports, reviewing validation issues and publishing aggregate pilot outputs |
 
-The public walkthrough and questionnaire do not require Supabase. The questionnaire's draft responses stay in browser storage until explicitly exported; no response is sent to LocalGrow. See [`docs/DEMO-DEPLOYMENT.md`](docs/DEMO-DEPLOYMENT.md) for the Vercel deployment status and Supabase setup.
+The public walkthrough does not require Supabase and uses synthetic examples only. The Statistics Botswana discovery questionnaire is a separate discussion handout at [`docs/partner/statistics-botswana-questionnaire.md`](docs/partner/statistics-botswana-questionnaire.md), not an app route or submission form. See [`docs/DEMO-DEPLOYMENT.md`](docs/DEMO-DEPLOYMENT.md) for deployment and Supabase setup.
 
 ## Data
 
@@ -85,7 +85,7 @@ The migration `supabase/migrations/20261212120000_switchboard_pipeline.sql` is a
 
 The institutional dashboard reads approved switchboard observations and crop/month production summaries, and the production board displays the same authorized aggregate forecast. The farmer-level rows remain illustrative and are not linked to imported farmer IDs; readiness, land, PHL and buyer-matching calculations are not recalculated from switchboard imports until a reviewed identity crosswalk and required source fields are agreed.
 
-Vercel is the selected hosting target, but no Vercel project or deployment URL exists yet. The current Vite/Nitro setup defaults to Cloudflare and the `deploy` and `preview` scripts use Wrangler, so those scripts do not deploy to or validate Vercel. Configure and verify a Vercel-compatible runtime before deployment. Add the exact deployed HTTPS origin and callback to Supabase Auth redirects. Before a live pilot, test least-privilege roles in staging, agree source-data permissions and retention, and establish monitoring plus backup/restore procedures.
+The `localgrow-alt` project is deployed on Vercel at <https://localgrow-alt.vercel.app> using Nitro's Vercel preset. The `deploy:cloudflare` and `preview` scripts remain Cloudflare/Wrangler-specific and do not validate Vercel. Email/password sign-in does not require Supabase Auth redirect URLs; configure exact redirect URLs only if email confirmation or password recovery is enabled. Before a live pilot, test least-privilege roles in a separate staging project, agree source-data permissions and retention, and establish monitoring plus backup/restore procedures.
 
 The pilot does not include a live Statistics Botswana connector. Confirm the dataset schema, sharing terms, identifiers, and permitted output grain before importing partner data. Outputs are descriptive aggregates and do not claim to measure impact or establish a causal relationship.
 

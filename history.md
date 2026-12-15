@@ -278,3 +278,13 @@ Known verification caveats:
 3. Review non-blocking toolchain warnings, including deprecated TanStack `inputValidator()` use and the Vite config notice for `vite-tsconfig-paths`.
 4. Expand automated tests around authenticated role access, row-level policies, corrected imports, aggregation provenance, and any future crosswalk-driven calculations.
 5. Keep stock-image credits and the “synthetic, not evidence” captions intact in any later visual edits.
+
+## 10. Product-surface boundary update (2026-12-15)
+
+This update records work in the `localgrow-alt` repository after the historical project and deployment snapshots above. The older chronology remains as originally recorded; for current deployment status, see `handover.md`, `roadmap.md`, and `docs/DEMO-DEPLOYMENT.md`.
+
+- The user approved removing the internal Field notes panel from desktop and mobile app navigation while retaining its narrative in internal pitch material.
+- The user approved moving the 15-prompt Statistics Botswana discussion questionnaire out of the product UI into a Markdown handout. The questionnaire is a discussion guide, not evidence of a partnership and not a submission form.
+- The user requested the public navigation be Demo → Switchboard → Sign in, removal of partner-question links from the public landing page and demo, and a “Request a pilot conversation” path using the contact details they supplied.
+- The user explicitly chose to keep Buyer segments in the app and retain the four national baseline metrics with the existing BETP / NDP 12 reference context and the caveat that these are not measured LocalGrow outcomes. No per-metric citations were found; none should be invented.
+- The approved plan is implemented in the `localgrow-alt` worktree. Build, typecheck, targeted lint, unit tests, route checks, and desktop DOM checks passed. A dedicated mobile viewport review and deployment have not been completed; no commit or push was made.

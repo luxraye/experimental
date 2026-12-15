@@ -1,21 +1,20 @@
-# Vercel preview deployment
+# Vercel deployment
 
 ## Current status
 
-- Hosted on Vercel at https://localgrow-preview.vercel.app (preview). Supabase variables are configured there, so `/login` and `/switchboard` show the sign-in form.
-- To finish sign-in on that host, add `https://localgrow-preview.vercel.app/login` to the Supabase redirect URLs and provision operator roles (see `ACCESS.md`). Sign-in does not create accounts; users must exist first.
+- The `localgrow-alt` project is deployed to production at <https://localgrow-alt.vercel.app>. The current code is built with Nitro's Vercel preset.
+- Sign-in uses email and password for accounts already provisioned in Supabase Auth; it does not create accounts. Password sign-in does not require an Auth redirect URL. Redirect allowlists are only needed if email confirmation, password recovery, or another email-based flow is enabled.
 - Optional: set `ANTHROPIC_API_KEY` in Vercel to enable AI farmer onboarding (photo, PDF or CSV). Without it, that feature reports it isn't configured.
 - Without signing in, `/switchboard` offers a browser-only sandbox for the data pipeline. It uploads nothing.
 - The `localgrow-alt` experimental checkout pins Nitro to its `vercel` preset. Its `deploy` script uses the linked Vercel project; `deploy:cloudflare` and `preview` remain Cloudflare-specific and do not validate Vercel.
 - The archive contains `.env.example`, not the actual `.env` values. Configure the required Supabase variables separately in the Vercel project; never commit production credentials or copy them from another project without explicit authorization.
-- The public `/demo` walkthrough and `/partner-discovery` questionnaire use synthetic examples and do not require Supabase. The questionnaire stores drafts in the visitor's browser and supports print/PDF and JSON export; it does not transmit submissions.
+- The public `/demo` walkthrough uses synthetic examples and does not require Supabase. The Statistics Botswana discovery questionnaire is a separate Markdown handout at `docs/partner/statistics-botswana-questionnaire.md`, not an application route or submission form.
 
-## Before connecting the Vercel deployment
+## Before using the deployment with real data
 
-1. Connect the project source to Vercel through a Git integration or the Vercel CLI. The current workspace record does not show a configured Git remote or hosting connection.
-2. Confirm the Vercel build command, server runtime, and output configuration against a successful Vercel build. Do not treat `npm run preview` as a Vercel test.
-3. Decide which routes are public. Keep the shareable preview synthetic. The `/switchboard` server operations use Supabase authentication and RLS, but other operational views are not proven to have complete server-side authorization; do not expose personal or partner data through them.
-4. Create a separate Supabase staging project before testing imports. The currently linked Supabase project is marked production; do not use it for exploratory or sensitive pilot data.
+1. Keep the public preview synthetic. The `/switchboard` server operations use Supabase authentication and RLS, but other operational views are not proven to have complete server-side authorization; do not expose personal or partner data through them.
+2. Create a separate Supabase staging project before testing imports. The currently linked Supabase project is marked production; do not use it for exploratory or sensitive pilot data.
+3. Verify operator/admin permissions, partner-viewer aggregate-only access, CSV staging, invalid-row review, duplicate imports, approval, rejection, and output provenance in staging.
 
 ## Environment variables
 
@@ -33,16 +32,15 @@ The `NEXT_PUBLIC_SUPABASE_*` names previously supplied are not read by this app.
 
 ## Supabase Auth and administrator checks
 
-1. Set the Supabase Site URL to the intended production origin after the Vercel domain is known.
-2. Add the exact HTTPS production origin and callback path to Additional Redirect URLs. Add an exact preview URL only if authentication is needed on that preview; avoid broad redirect patterns.
-3. The user reports that an admin account was created and elevated. Verify email/password sign-in and the returned switchboard role against the configured project; do not store credentials or personal account details in the repository.
-4. Use staging to verify operator/admin permissions, partner-viewer aggregate-only access, CSV staging, invalid-row review, duplicate imports, approval, rejection, and output provenance.
+1. Password sign-in does not require the Supabase Site URL or redirect allowlist. If email confirmation, password recovery, or another email-based flow is enabled, set the Site URL and allow only the exact production origin and required callback paths. Add an exact preview URL only if that flow is needed there; avoid broad redirect patterns.
+2. The user reports that an admin account was created and elevated. Verify email/password sign-in and the returned switchboard role against the configured project; do not store credentials or personal account details in the repository.
+3. Use staging to verify operator/admin permissions, partner-viewer aggregate-only access, CSV staging, invalid-row review, duplicate imports, approval, rejection, and output provenance.
 
 ## Deployment and smoke-test checklist
 
 - Build and deploy through the linked Vercel project (`npm run build`, then `npm run deploy`) or its Git integration.
-- Verify Supabase email/password authentication and role behavior on the deployed host. Auth redirect URLs are only needed if email confirmation or password recovery is enabled.
-- Verify `/demo` and `/partner-discovery` work without Supabase and remain clearly synthetic.
+- Verify Supabase email/password authentication and role behavior on the deployed host. Auth redirect URLs are only needed if email confirmation, password recovery, or another email-based flow is enabled.
+- Verify `/demo` works without Supabase and remains clearly synthetic. The partner discovery handout is in `docs/partner/` and is not served as an application route.
 - Verify `/switchboard` requires sign-in and each server action enforces the intended role.
 - Test unauthorized access to operational views and endpoints before sharing the application broadly.
 - Keep imported data synthetic until the partner contract, sharing permissions, permitted outputs, and retention rules are agreed.

@@ -208,7 +208,7 @@ export function verificationSplit(farmers: Farmer[] = FARMERS) {
   return { verified, selfReported: farmers.length - verified };
 }
 
-// --- Ecosystem insights & national baseline (field discovery + BETP / NDP 12 alignment) ---
+// --- National baseline (BETP / NDP 12 reference context) ---
 
 export const NATIONAL_IMPACT_BASELINE = [
   {
@@ -228,68 +228,3 @@ export const NATIONAL_IMPACT_BASELINE = [
     note: "of arable smallholder land left dormant",
   },
 ] as const;
-
-export const ECOSYSTEM_INSIGHTS: {
-  title: string;
-  subtitle: string;
-  points: { head: string; body: string }[];
-}[] = [
-  {
-    title: "Ground Discovery — The Smallholder Reality",
-    subtitle: "Field notes from direct smallholder discovery",
-    points: [
-      {
-        head: "Administrative Burden",
-        body: "Farmers understand compliance, but tedious paperwork and form-filling prevent them from selling to formal markets. This is why LocalGrow relies on MoLA Extension Officers for field audits rather than placing data-entry burden on farmers.",
-      },
-      {
-        head: "The Packaging Trap",
-        body: "Strict retailer packaging requirements (e.g., custom punnets and barcodes for cherry tomatoes) cause smallholders to abandon formal contracts. Central collection and packaging hubs are necessary to handle sorting and packing.",
-      },
-      {
-        head: "Informal Market Liquidity",
-        body: "Farmers naturally sell to local street vendors and municipal market traders (e.g., Naledi Market, BBS Mall, roadside braai vendors) because they offer instant cash and zero specification friction, even if prices are lower.",
-      },
-      {
-        head: "Supermarket Barriers",
-        body: "Major chains (like Choppies) invest in their own farms or import from South Africa, locking smallholders out. LocalGrow focuses its initial commercial wedge on hospitality, safari lodges and municipal aggregators.",
-      },
-    ],
-  },
-  {
-    title: "The Consistency Solution — Cohort Production Scheduling",
-    subtitle: "Context from farmer validation",
-    points: [
-      {
-        head: "The Root Cause",
-        body: "Supermarkets avoid smallholders primarily because individual supply is inconsistent and erratic — natural harvest bell curves.",
-      },
-      {
-        head: "Uncoordinated Gluts",
-        body: "Farmers planting at the same time cause massive seasonal gluts, crashing wholesale prices by 50%–70%, followed immediately by acute shortages.",
-      },
-      {
-        head: "Platform Role",
-        body: "The platform uses pre-harvest coordination to stagger planting dates across farmer cohorts, virtually aggregating 10–20 smallholders into an unbroken, 52-week supply line for buyers.",
-      },
-    ],
-  },
-  {
-    title: "Macroeconomic Business Case & Policy Alignment",
-    subtitle: "National data alignment (BETP & NDP 12)",
-    points: [
-      {
-        head: "The +1% Agricultural GDP Target",
-        body: "Botswana's nominal GDP is ≈ P265B. Expanding agricultural GDP by just 1% unlocks P2.65B (≈ US$199M) in retained domestic value.",
-      },
-      {
-        head: "Plugging Value Chain Leakage",
-        body: "Post-Harvest Loss: reclaiming the P180M–P240M lost annually to field rot. Import Substitution: stemming the ≈ P182M vegetable import leakage. Land Activation: de-risking commercial demand to activate the 24% of fallow arable land currently left dormant by smallholders.",
-      },
-      {
-        head: "Subsidy ROI for MoLA",
-        body: "Shifting government policy from unmonitored input distribution (Temo Letlotlo) to measurable economic yield and market delivery.",
-      },
-    ],
-  },
-];

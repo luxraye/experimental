@@ -88,10 +88,10 @@ function Demo() {
         </Link>
         <span className="lg-public-status">Switchboard · sample pipeline</span>
         <nav className="lg-public-nav-links" aria-label="Main navigation">
-          <a href="#walkthrough">Walkthrough</a>
-          <Link to="/partner-discovery">Partner questions</Link>
-          <Link to="/switchboard" className="lg-nav-cta">
-            Operator console <ArrowUpRight size={14} aria-hidden="true" />
+          <Link to="/demo">Demo</Link>
+          <Link to="/switchboard">Switchboard</Link>
+          <Link to="/login" className="lg-nav-cta">
+            Sign in <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </nav>
       </header>
@@ -380,18 +380,18 @@ function Demo() {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1fr_0.85fr] lg:px-8 lg:py-20">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            A useful pilot starts with the right questions.
+            Start a pilot conversation.
           </h2>
           <p className="mt-4 max-w-[68ch] leading-7 text-muted-foreground">
-            Agree source ownership, identifiers, geography, update cadence, governance and permitted
-            outputs with partner teams.
+            Discuss source ownership, identifiers, geography, update cadence, governance and
+            permitted outputs for a potential pilot.
           </p>
-          <Link
-            to="/partner-discovery"
+          <a
+            href="/#pilot-contact"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
-            Open the partner questionnaire <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+            Request a pilot conversation <ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </div>
         <aside className="border-t-2 border-earth pt-5">
           <h3 className="text-lg font-semibold">Operational data routing</h3>
@@ -402,7 +402,7 @@ function Demo() {
             to="/switchboard"
             className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >
-            Open operator console <ArrowUpRight className="size-4" aria-hidden="true" />
+            Open Switchboard <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </aside>
       </section>

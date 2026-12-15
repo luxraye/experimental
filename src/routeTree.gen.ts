@@ -15,7 +15,6 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as OfficerRouteImport } from './routes/officer'
-import { Route as PartnerDiscoveryRouteImport } from './routes/partner-discovery'
 import { Route as ProductionRouteImport } from './routes/production'
 import { Route as SegmentsRouteImport } from './routes/segments'
 import { Route as SwitchboardRouteImport } from './routes/switchboard'
@@ -57,11 +56,6 @@ const MarketplaceRoute = MarketplaceRouteImport.update({
 const OfficerRoute = OfficerRouteImport.update({
   id: '/officer',
   path: '/officer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PartnerDiscoveryRoute = PartnerDiscoveryRouteImport.update({
-  id: '/partner-discovery',
-  path: '/partner-discovery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductionRoute = ProductionRouteImport.update({
@@ -133,7 +127,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/officer': typeof OfficerRoute
-  '/partner-discovery': typeof PartnerDiscoveryRoute
   '/production': typeof ProductionRoute
   '/segments': typeof SegmentsRoute
   '/switchboard': typeof SwitchboardRoute
@@ -154,7 +147,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/officer': typeof OfficerRoute
-  '/partner-discovery': typeof PartnerDiscoveryRoute
   '/production': typeof ProductionRoute
   '/segments': typeof SegmentsRoute
   '/switchboard': typeof SwitchboardRoute
@@ -176,7 +168,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
   '/officer': typeof OfficerRoute
-  '/partner-discovery': typeof PartnerDiscoveryRoute
   '/production': typeof ProductionRoute
   '/segments': typeof SegmentsRoute
   '/switchboard': typeof SwitchboardRoute
@@ -199,7 +190,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/officer'
-    | '/partner-discovery'
     | '/production'
     | '/segments'
     | '/switchboard'
@@ -220,7 +210,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/officer'
-    | '/partner-discovery'
     | '/production'
     | '/segments'
     | '/switchboard'
@@ -241,7 +230,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/marketplace'
     | '/officer'
-    | '/partner-discovery'
     | '/production'
     | '/segments'
     | '/switchboard'
@@ -263,7 +251,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
   OfficerRoute: typeof OfficerRoute
-  PartnerDiscoveryRoute: typeof PartnerDiscoveryRoute
   ProductionRoute: typeof ProductionRoute
   SegmentsRoute: typeof SegmentsRoute
   SwitchboardRoute: typeof SwitchboardRoute
@@ -320,13 +307,6 @@ declare module '@tanstack/react-router' {
       path: '/officer'
       fullPath: '/officer'
       preLoaderRoute: typeof OfficerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/partner-discovery': {
-      id: '/partner-discovery'
-      path: '/partner-discovery'
-      fullPath: '/partner-discovery'
-      preLoaderRoute: typeof PartnerDiscoveryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/production': {
@@ -423,7 +403,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
   OfficerRoute: OfficerRoute,
-  PartnerDiscoveryRoute: PartnerDiscoveryRoute,
   ProductionRoute: ProductionRoute,
   SegmentsRoute: SegmentsRoute,
   SwitchboardRoute: SwitchboardRoute,

@@ -161,12 +161,12 @@ function Portfolio() {
               <dt className="text-xs text-muted-foreground">{m.label}</dt>
               <dd className="mt-1 font-display text-2xl font-semibold">{m.value}</dd>
               <dd className="text-xs text-muted-foreground">{m.note}</dd>
+              <dd className="mt-2 text-xs text-muted-foreground">
+                BETP &amp; NDP 12 reference · not measured LocalGrow outcomes.
+              </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-muted-foreground">
-          BETP &amp; NDP 12 reference values · not measured LocalGrow outcomes.
-        </p>
       </div>
 
       <div className="card-surface mb-5 p-5">

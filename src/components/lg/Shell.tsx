@@ -6,7 +6,6 @@ import { BrandLockup } from "@/components/lg/Brand";
 import { SignInForm } from "@/components/lg/SignInForm";
 import { readStoredRole, writeStoredRole } from "@/lib/role-store";
 import { SUPABASE_CONFIGURED, useSession } from "@/lib/use-session";
-import { EcosystemInsights } from "@/components/lg/EcosystemInsights";
 import { PhotoPanel } from "@/components/lg/PhotoPanel";
 import { hasOperatorAccess } from "@/data/switchboard";
 import { getSwitchboardRole } from "@/lib/switchboard.functions";
@@ -307,7 +306,6 @@ function AppShellLayout({
             Switch view
           </Link>
           <AccountControl className="lg-nav-link" />
-          <EcosystemInsights className="lg-insights-trigger" />
         </div>
       </aside>
 
@@ -320,7 +318,6 @@ function AppShellLayout({
             <Link to="/" className="lg-mobile-role" aria-label="Switch view">
               {ROLE_LABEL[role]} · switch
             </Link>
-            <EcosystemInsights className="lg-insights-trigger lg-mobile-insights-trigger" />
           </div>
           <nav className="lg-mobile-nav" aria-label={`${ROLE_LABEL[role]} navigation`}>
             {NAV[role].map((item) => (

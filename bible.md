@@ -71,7 +71,7 @@ Gift reported that Statistics Botswana was ready to make LocalGrow its agricultu
 | Institution / programme partner | Inspect portfolio signals, readiness gaps, land use, programme activity, and authorized aggregates.                                   | `/institution`, `/institution/farmers/$farmerId`, `/production`     |
 | Marketplace / aggregator        | See upcoming supply and coordinate collection and payment directly with the farmer.                                                   | `/marketplace`, `/production`                                       |
 | LocalGrow operator / admin      | Prepare data imports, map source columns, investigate validation issues, control approvals, and review traceable outputs.             | `/switchboard`, `/admin`                                            |
-| Statistics Botswana reviewer    | Understand the proposed data hand-off, inspect synthetic mappings/validation, and answer integration discovery questions.             | `/demo`, `/partner-discovery`                                       |
+| Statistics Botswana reviewer    | Understand the proposed data hand-off, inspect synthetic mappings/validation, and use the separate discovery handout.                   | `/demo`; see `docs/partner/statistics-botswana-questionnaire.md`    |
 
 Farmer access through WhatsApp and USSD is part of the product concept and mock content. This web code does not implement a live WhatsApp service or USSD gateway.
 
@@ -112,9 +112,9 @@ The intended pipeline is:
 
 ### 4.4 Partner discovery
 
-`/partner-discovery` has 15 questions across five themes: ownership and meaning; structure/place/time; refresh and quality; governance and permitted use; and connection/pilot success. It stores drafts in the visitor's browser and supports JSON export and printing. It does not transmit a response to LocalGrow or to Statistics Botswana.
+The Statistics Botswana discussion guide lives outside the application at `docs/partner/statistics-botswana-questionnaire.md`. It has 15 questions across five themes: ownership and meaning; structure/place/time; refresh and quality; governance and permitted use; and connection/pilot success. It is a handout, not an app route or submission form. Share notes and non-sensitive examples only through a channel agreed by both organizations.
 
-Do not put personal farmer data, credentials, confidential documents, tokens, or secrets in questionnaire answers. Use non-sensitive examples when discussing the schema.
+Do not include personal farmer data, credentials, confidential documents, tokens, or secrets in questionnaire responses.
 
 ## 5. Buyer segments and readiness model
 
@@ -180,7 +180,6 @@ These inputs are not verified statistics, measured PHL prevention, realized fina
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | `/`                              | Public landing page; introduces coordination and the switchboard concept, roles, synthetic signals, and calls to action. | Mostly static seed data.                                                                     |
 | `/demo`                          | Public synthetic switchboard walkthrough; choose one of two sample sources and inspect receive/map/check/preview stages. | Browser-local only; no upload or partner connection.                                         |
-| `/partner-discovery`             | Partner integration questionnaire with progress, local draft storage, JSON export, and print.                            | Browser `localStorage`; no server submission.                                                |
 | `/farmer`                        | Farmer-style update/message feed for a seeded farmer.                                                                    | Mock illustrative content.                                                                   |
 | `/farmer/assessment`             | Eight-dimension assessment, segment selector, evidence, history, and crop-batch lab status.                              | Form interaction is component-local; lab/evidence data is seeded.                            |
 | `/farmer/plan`                   | Gap/action/evidence/target-date/status plan.                                                                             | Status buttons update component state only.                                                  |
@@ -350,14 +349,14 @@ Still required for verified operator access:
 
 ### Vercel deployment
 
-Vercel is the user's selected hosting target, but no Vercel project or public deployment is configured. The current Vite setup inherits Nitro's Cloudflare default, and `deploy` / `preview` use Wrangler. They do not deploy to or validate a Vercel runtime. Configure and verify a Vercel-compatible TanStack Start/Nitro build before sharing a URL.
+The `localgrow-alt` project is deployed on Vercel at <https://localgrow-alt.vercel.app> using Nitro's Vercel preset. `deploy:cloudflare` and `preview` remain Cloudflare/Wrangler-specific and do not validate Vercel.
 
-- Connect the project source to Vercel through a Git integration or Vercel CLI.
-- Configure and verify the Vercel build command, server runtime, and output for the installed framework versions; do not assume the Cloudflare output is portable.
+- The project is connected to its Vercel production project through Git; inspect deployment readiness after pushing changes.
 - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser build, and `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for server runtime. Never expose a service-role key.
 - Use a separate Supabase staging project for import and authorization tests; the connected project is marked production.
-- Configure Supabase Auth for the exact deployed HTTPS origin and callback. The user reports that the admin account is created/elevated, but verify sign-in and the effective role.
-- Test public synthetic `/demo` and `/partner-discovery`, then test switchboard permissions and operational routes before broad sharing.
+- Email/password sign-in does not require Auth redirect URLs. Configure exact redirect URLs only if email confirmation or password recovery is enabled.
+- The user reports that the admin account is created/elevated, but verify sign-in and the effective role.
+- Test public synthetic `/demo`, the separate partner handout, and switchboard permissions before broad sharing.
 - Establish environment separation, monitoring, backups/restore, retention, and incident response before a live pilot.
 
 ## 12. Partner integration principles
@@ -378,7 +377,7 @@ Start with a non-sensitive sample and a versioned contract. The first implemente
 
 | Item                          | Current state                                                                                                                                                              | Why it matters                                                                                                                                                                                  |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth setup                    | User reports admin creation/elevation; sign-in, effective role, and redirect allowlist are not verified.                                                                   | Users may still be unable to complete sign-in or may have an unexpected role until tested on the intended host.                                                                                |
+| Auth setup                    | User reports admin creation/elevation; sign-in and effective role are not independently verified. Password sign-in does not require redirect URLs.                            | Users may still be unable to complete sign-in or may have an unexpected role until tested on the intended host.                                                                                |
 | Production environment        | The connected Supabase project is labelled production; no separate staging ref is recorded.                                                                                | Do not test with real or sensitive data or perform speculative schema edits there.                                                                                                              |
 | Non-switchboard authorization | Role-named pages are not proven to have server-side access control.                                                                                                        | Do not treat navigation or labels as access control. Review before exposing personal or partner data.                                                                                           |
 | AI onboarding                 | Uploaded files/text are sent to the AI gateway; current draft additions are in-memory.                                                                                     | Provider/privacy review and server-side authorization are required before real farmer documents.                                                                                                |
@@ -387,7 +386,7 @@ Start with a non-sensitive sample and a versioned contract. The first implemente
 | Policy/lab gate               | NARDI and BAITS values/rules are explanatory demo constructs.                                                                                                              | Do not state that BAITS is enacted or that a live NARDI test occurred.                                                                                                                          |
 | National baselines            | Macroeconomic and PHL/import figures in `src/data/phl.ts` lack per-figure source citations in the application.                                                             | Keep them explicitly illustrative/contextual until independently sourced and reviewed.                                                                                                          |
 | Harvest clock                 | `PROTOTYPE_TODAY` is fixed at 2026-10-24.                                                                                                                                  | Time-window screens are stale relative to today's date unless updated deliberately.                                                                                                             |
-| Vercel compatibility           | Vercel is selected, but the Vite/Nitro configuration and deploy scripts still target Cloudflare/Wrangler.                                                                   | A Vercel deployment is not ready until its build/runtime is configured and verified.                                                                                                          |
+| Vercel deployment              | The `localgrow-alt` project is deployed with Nitro's Vercel preset; `deploy:cloudflare` and `preview` still target Cloudflare/Wrangler.                                     | Verify each new production deployment; do not use the Cloudflare preview as Vercel validation.                                                                                                  |
 | General integrations          | No live messaging, USSD, payment, logistics, NARDI, Statistics Botswana, BAITS, or buyer system integrations.                                                              | These are mock concepts or future integration targets.                                                                                                                                          |
 | Public demo trust             | Public sample outputs are synthetic and local.                                                                                                                             | Preserve no-upload/no-connection notices and avoid exposing any real data in public preview.                                                                                                    |
 
@@ -400,12 +399,17 @@ Start with a non-sensitive sample and a versioned contract. The first implemente
 - A team-shareable, deployable demo is desired, eventually to support a Statistics Botswana conversation and operational questionnaire.
 - Vercel is the user's selected hosting provider.
 - The user reports that an admin account has been created and elevated; sign-in and effective role are not independently verified.
+- The `localgrow-alt` experimental project is deployed on Vercel at `https://localgrow-alt.vercel.app`.
+- The Field notes panel should remain outside the app; the narrative is internal pitch material.
+- The Statistics Botswana discovery questionnaire is a Markdown handout, not a public app route or submission form.
+- Public navigation should be Demo → Switchboard → Sign in; the public “Request a pilot conversation” path uses the user-provided contact details.
+- Buyer segments remain part of the role-based app.
 - The inherited Lovable visual identity was explicitly rejected; the app should use a new visual identity and high-resolution agricultural imagery.
 - The new `localgrow` Supabase project was created by the user, and the supplied public project URL/publishable key were used for local configuration. Secret values are intentionally excluded from this document.
 
 ### Working assumptions, not partner facts
 
-- Public `/demo` and `/partner-discovery` remain synthetic and read-only.
+- Public `/demo` remains synthetic and read-only; the partner questionnaire is a separate document, not an application route.
 - Real imports, reviews, and approvals require authenticated, least-privilege roles.
 - A limited CSV/manual first pilot is an acceptable initial connector.
 - Approved outputs should be aggregated and traceable; farmer-level cross-system linking is excluded until explicitly designed and authorized.

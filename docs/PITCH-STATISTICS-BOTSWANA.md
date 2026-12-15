@@ -59,7 +59,7 @@ Verified in this build: 27 automated tests including the messy sample files; bro
 - The Statistics schema is **our proposal**, not a confirmed partner contract.
 - Existing readiness, land, post-harvest-loss and matching screens still use **illustrative data**; only the partner-context panels and the production board read imported records.
 - No signed data-sharing agreement or paid pilot is evidenced yet; fulfilment economics and willingness to pay are untested (our own 30/60/90 plan says so).
-- Sandbox mode stores results in the browser only. Signed-in mode needs the Supabase redirect URLs and operator roles configured (`docs/ACCESS.md`).
+- Sandbox mode stores results in the browser only. Signed-in mode requires a provisioned Supabase account and the appropriate operator role (`docs/ACCESS.md`). Password sign-in does not require redirect URLs; configure them only for email confirmation, password recovery, or another email-based flow.
 - Figures quoted in earlier decks (land utilisation, farm counts, import bill) are **unverified** and should be checked against Statistics Botswana's own releases before they appear in anything external.
 
 ## 8. Suggested ask

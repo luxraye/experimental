@@ -1119,7 +1119,7 @@
   line-height: 1.65;
 }
 
-.lg-partner-cta {
+.lg-pilot-cta {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.65fr);
   gap: 2rem;
@@ -1129,21 +1129,21 @@
   background: var(--color-sidebar);
 }
 
-.lg-partner-cta h2 {
+.lg-pilot-cta h2 {
   max-width: 12ch;
   color: var(--color-sidebar-primary);
   font-size: clamp(2rem, 4vw, 4rem);
   font-weight: 850;
 }
 
-.lg-partner-cta p {
+.lg-pilot-cta p {
   max-width: 58ch;
   margin-top: 0.8rem;
   color: rgb(255 255 255 / 78%);
   line-height: 1.7;
 }
 
-.lg-partner-cta .lg-photo-panel {
+.lg-pilot-cta .lg-photo-panel {
   min-height: 14rem;
   aspect-ratio: 1.5 / 1;
 }
@@ -1461,7 +1461,7 @@
   .lg-home-section-heading,
   .lg-image-story,
   .lg-role-directory,
-  .lg-partner-cta,
+  .lg-pilot-cta,
   .lg-question-hero {
     grid-template-columns: 1fr;
   }
@@ -2193,14 +2193,14 @@
   color: #d4f4dc;
 }
 
-.lg-home-redesign .lg-partner-cta {
+.lg-home-redesign .lg-pilot-cta {
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.65fr);
   gap: 2.5rem;
   border-radius: 1.2rem;
   background: var(--home-primary);
 }
 
-.lg-home-redesign .lg-partner-cta h2 {
+.lg-home-redesign .lg-pilot-cta h2 {
   color: white;
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.2rem, 4vw, 3.5rem);
@@ -2208,26 +2208,26 @@
   letter-spacing: -0.045em;
 }
 
-.lg-home-redesign .lg-partner-cta p {
+.lg-home-redesign .lg-pilot-cta p {
   color: #e4e9f8;
 }
 
-.lg-home-redesign .lg-partner-cta .lg-button--signal {
+.lg-home-redesign .lg-pilot-cta .lg-button--signal {
   color: #003914;
   background: #7cf994;
 }
 
-.lg-home-redesign .lg-partner-cta .lg-button--signal:hover {
+.lg-home-redesign .lg-pilot-cta .lg-button--signal:hover {
   background: #a0ffad;
 }
 
-.lg-home-redesign .lg-partner-cta .lg-button--outline {
+.lg-home-redesign .lg-pilot-cta .lg-button--outline {
   color: white;
   border-color: rgb(255 255 255 / 55%);
   background: transparent;
 }
 
-.lg-home-redesign .lg-partner-cta .lg-photo-panel {
+.lg-home-redesign .lg-pilot-cta .lg-photo-panel {
   border-radius: 0.9rem;
 }
 
@@ -2301,7 +2301,7 @@
     aspect-ratio: 1.4 / 1;
   }
 
-  .lg-home-redesign .lg-partner-cta .lg-photo-panel {
+  .lg-home-redesign .lg-pilot-cta .lg-photo-panel {
     min-height: 8.5rem;
     aspect-ratio: 1.6 / 1;
   }
@@ -2340,7 +2340,7 @@
     grid-template-rows: auto;
   }
 
-  .lg-home-redesign .lg-partner-cta {
+  .lg-home-redesign .lg-pilot-cta {
     grid-template-columns: 1fr;
   }
 }
