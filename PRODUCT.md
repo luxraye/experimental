@@ -40,7 +40,7 @@ The user selected Vercel for hosting. The project is recorded as deployed at `ht
 
 ## Brand Commitments
 
-Use the LocalGrow name and preserve the Botswana horticulture product framing and advisory voice. The user explicitly retired the Lovable-era visual presentation and authorized a new visual identity for the platform. Keep the distinction between coordination, certification, and transactions explicit. Stock photography is illustrative only and must never be presented as a LocalGrow farmer, Botswana location, partner evidence, or live supply.
+Use the supplied official LocalGrow wordmark, with the exact tagline “Guaranteed Markets. Consistent Supply.” in spacious placements and the wordmark-only asset where compact. Do not substitute the former FIELD SIGNAL / DATA RELAY label or recreate the logo mark with interface icons. Preserve the Botswana horticulture framing and advisory voice; keep the distinction between coordination, certification, and transactions explicit. Stock photography is illustrative only and must never be presented as a LocalGrow farmer, Botswana location, partner evidence, or live supply.
 
 ## Evidence on Hand
 

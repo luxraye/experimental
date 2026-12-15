@@ -101,6 +101,8 @@ LocalGrow is a calm agricultural dispatch desk joined to a data-routing console.
 
 The shared world uses a pale blue-white canvas (`#f7fafd`), white cards and workspace rail, dark readable ink (`#181c1e`), cobalt primary actions (`#00288e`), and restrained green status (`#006e2d`, `#d7f4df`). Georgia provides editorial display character; the local system sans stack keeps operational copy dependable; mono is reserved for concise metadata and route labels. Rounded surfaces and controls add approachability without reducing data clarity.
 
+**Official Brand Assets:** Use the supplied LocalGrow lockup (`/images/brand/localgrow-lockup.png`) on spacious light surfaces and the wordmark-only asset (`/images/brand/localgrow-wordmark.png`) in compact placements. The inverse assets retain a legible wordmark and green identity on dark surfaces. Do not redraw the leaf mark or substitute the former “FIELD SIGNAL / DATA RELAY” label. These assets define the logo treatment; the Field Signal product-interface palette and typography remain unchanged.
+
 **Key Characteristics:**
 
 - White, lightly bordered cards on a pale blue-white canvas.
@@ -210,8 +212,10 @@ Use `0.5rem` to `1rem` radii for controls and cards, `1.2rem` to `1.25rem` for f
 
 - **Do** make source, transformation, review, approval, and output states legible.
 - **Do** distinguish synthetic, illustrative, source-reported, and approved information.
+- **Do** use the official LocalGrow lockup and tagline, switching to the wordmark-only asset where the full tagline would be too small to read.
 - **Do** use Georgia for display text, the local sans stack for body copy, and mono only for compact metadata.
 - **Do** extend Field Signal across public and workspace surfaces while retaining the `/demo` deep-blue hero exception.
 - **Don't** claim a live Statistics Botswana connector, institutional endorsement, approval, or data sharing.
 - **Don't** treat an illustrative photo, seeded record, or advisory readiness status as evidence.
 - **Don't** reintroduce a Lovable-era look, pill-heavy page scaffolds, generic green-card layouts, or remote font dependencies.
+- **Don't** recreate the LocalGrow logo with generic network or crop icons.

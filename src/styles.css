@@ -227,54 +227,46 @@
 .lg-brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 0.72rem;
-  color: currentColor;
+  max-width: 100%;
   text-decoration: none;
+  line-height: 0;
 }
 
-.lg-brandmark {
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: 0 0 auto;
-  place-items: center;
-  color: var(--color-sidebar-primary);
-  background: var(--color-sidebar-accent);
-  border: 1px solid var(--color-sidebar-border);
-  border-radius: var(--radius-md);
+.lg-brand-image {
+  display: block;
+  width: clamp(11rem, 18vw, 14rem);
+  max-width: 100%;
+  flex: 0 1 auto;
 }
 
-.lg-brandmark svg {
-  width: 1.6rem;
-  height: 1.6rem;
+.lg-brand-image img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.lg-brand-wordmark {
-  display: grid;
-  gap: 0.04rem;
-  line-height: 1;
+.lg-brand-image--dark {
+  display: none;
 }
 
-.lg-brand-wordmark strong {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
+.dark .lg-brand-image--light {
+  display: none;
 }
 
-.lg-brand-wordmark small {
-  margin-top: 0.28rem;
-  color: currentColor;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  opacity: 0.72;
+.dark .lg-brand-image--dark {
+  display: block;
 }
 
-.lg-brand-lockup.is-compact .lg-brandmark {
-  width: 2.25rem;
-  height: 2.25rem;
+.dark .lg-home-redesign .lg-public-nav .lg-brand-image--light {
+  display: block;
+}
+
+.dark .lg-home-redesign .lg-public-nav .lg-brand-image--dark {
+  display: none;
+}
+
+.lg-brand-lockup.is-compact .lg-brand-image {
+  width: 10rem;
 }
 
 .lg-photo-panel {
@@ -574,17 +566,6 @@
   gap: 1.25rem;
   width: min(calc(100% - 2rem), 90rem);
   margin-inline: auto;
-}
-
-.lg-public-nav .lg-brandmark {
-  color: var(--color-primary-foreground);
-  background: var(--color-primary);
-  border-color: transparent;
-  border-radius: var(--radius-md);
-}
-
-.lg-public-nav .lg-brand-wordmark small {
-  color: var(--color-muted-foreground);
 }
 
 .lg-public-nav-links {
@@ -1426,6 +1407,10 @@
 }
 
 @media (max-width: 760px) {
+  .lg-brand-lockup:not(.is-compact) .lg-brand-image {
+    width: 10.25rem;
+  }
+
   .lg-public-nav {
     flex-wrap: wrap;
     padding-block: 0.65rem;
@@ -1547,6 +1532,11 @@
 }
 
 @media (max-width: 480px) {
+  .lg-brand-lockup.is-compact .lg-brand-image,
+  .lg-brand-lockup:not(.is-compact) .lg-brand-image {
+    width: 9rem;
+  }
+
   .lg-public-nav {
     min-height: 4.25rem;
   }
@@ -1557,10 +1547,6 @@
 
   .lg-public-nav-links a {
     font-size: 0.68rem;
-  }
-
-  .lg-public-nav .lg-brand-wordmark small {
-    display: none;
   }
 
   .lg-public-status {
@@ -1701,26 +1687,6 @@
   border-bottom: 1px solid var(--home-outline);
   background: rgb(247 250 253 / 96%);
   backdrop-filter: blur(12px);
-}
-
-.lg-home-redesign .lg-public-nav .lg-brandmark {
-  width: 2.3rem;
-  height: 2.3rem;
-  color: white;
-  border-radius: 0.65rem;
-  background: var(--home-primary);
-}
-
-.lg-home-redesign .lg-public-nav .lg-brand-wordmark strong {
-  color: var(--home-ink);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.lg-home-redesign .lg-public-nav .lg-brand-wordmark small {
-  color: var(--home-muted);
 }
 
 .lg-home-redesign .lg-public-status {
@@ -2236,11 +2202,6 @@
   color: var(--home-muted);
   border-color: var(--home-outline);
   background: var(--home-surface);
-}
-
-.lg-home-redesign .lg-public-footer .lg-brand-wordmark strong {
-  color: var(--home-ink);
-  font-family: Georgia, "Times New Roman", serif;
 }
 
 @media (max-width: 900px) {
