@@ -1,16 +1,7 @@
 import { useMemo, useState } from "react";
 import Papa from "papaparse";
 import { CleaningReport } from "@/components/lg/CleaningReport";
-import {
-  DATASET_SPECS,
-  type ColumnMapping,
-  type DatasetKey,
-  type LocalGrowProductionRecord,
-  type StatisticsObservation,
-  type StatisticsOutput,
-} from "@/data/switchboard";
-import { FARMERS, type ProductionCycle } from "@/data/mock";
-import { publishProduction, publishStatistics } from "@/lib/demo-store";
+import { DATASET_SPECS, type ColumnMapping, type DatasetKey } from "@/data/switchboard";
 import { runPipeline } from "@/lib/pipeline";
 import { readTableFile } from "@/lib/pipeline/read-file";
 
@@ -20,14 +11,6 @@ export interface StagePayload {
   csvText: string;
   sourceMapping: Record<string, string>;
 }
-
-const SAMPLES: Record<DatasetKey, { file: string; label: string }> = {
-  statistics_observations: {
-    file: "statistics-botswana-messy.csv",
-    label: "messy Statistics Botswana table",
-  },
-  localgrow_production: { file: "production-messy.csv", label: "messy production sheet" },
-};
 
 function download(name: string, text: string, type = "text/csv") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -39,16 +22,13 @@ function download(name: string, text: string, type = "text/csv") {
 }
 
 /**
- * Upload → layout repair → cleaning → validation → publish. In "server" mode the cleaned rows are
- * staged for operator approval; in "sandbox" mode valid rows are published to this browser only.
+ * Upload → layout repair → cleaning → validation. Cleaned rows are staged for operator approval.
  */
 export function PipelineWorkbench({
-  mode,
   onStage,
   busy = false,
 }: {
-  mode: "server" | "sandbox";
-  onStage?: (payload: StagePayload) => Promise<void>;
+  onStage: (payload: StagePayload) => Promise<void>;
   busy?: boolean;
 }) {
   const [datasetKey, setDatasetKey] = useState<DatasetKey>("statistics_observations");
@@ -60,7 +40,7 @@ export function PipelineWorkbench({
   const [notice, setNotice] = useState("");
 
   const fields = DATASET_SPECS[datasetKey].fields;
-  const knownFarmerIds = useMemo(() => new Set(FARMERS.map((f) => f.id)), []);
+  const knownFarmerIds = useMemo(() => new Set<string>(), []);
   const result = useMemo(
     () => (matrix.length ? runPipeline({ datasetKey, matrix, mapping, knownFarmerIds }) : null),
     [datasetKey, matrix, mapping, knownFarmerIds],
@@ -95,16 +75,6 @@ export function PipelineWorkbench({
       setMatrix([]);
       setFileName("");
       setError(e instanceof Error ? e.message : "Could not read that file.");
-    }
-  }
-
-  async function loadSample() {
-    try {
-      const s = SAMPLES[datasetKey];
-      const text = await (await fetch(`/samples/${s.file}`)).text();
-      load(Papa.parse<string[]>(text, { skipEmptyLines: false }).data, s.file, datasetKey);
-    } catch {
-      setError("Couldn't load the sample file.");
     }
   }
 
@@ -149,60 +119,8 @@ export function PipelineWorkbench({
     return Papa.unparse({ fields: keys, data });
   }
 
-  function publishSandbox() {
-    if (!result) return;
-    const good = result.rows.filter((r) => !r.issues.length && r.record);
-    const batchId = `sandbox-${Date.now().toString(36)}`;
-    const today = new Date().toISOString().slice(0, 10);
-    if (datasetKey === "statistics_observations") {
-      const out: StatisticsOutput[] = good.map((r) => {
-        const rec = r.record as StatisticsObservation;
-        return {
-          geography: rec.geography,
-          period: rec.period,
-          indicator: rec.indicator,
-          value: rec.value,
-          unit: rec.unit,
-          source: "Statistics Botswana (sandbox import)",
-          asOf: today,
-          schemaVersion: "v1",
-          batchId,
-          sourceRow: r.rowNumber,
-        };
-      });
-      publishStatistics(out);
-      setNotice(
-        `Published ${out.length} observations to this browser's platform views. ${result.report.held} held back.`,
-      );
-    } else {
-      const unknown = new Set<string>();
-      const cycles: ProductionCycle[] = [];
-      for (const r of good) {
-        const rec = r.record as LocalGrowProductionRecord;
-        if (!knownFarmerIds.has(rec.farmerId)) {
-          unknown.add(rec.farmerId);
-          continue;
-        }
-        cycles.push({
-          id: `px-${batchId}-${r.rowNumber}`,
-          farmerId: rec.farmerId,
-          crop: rec.crop,
-          variety: "—",
-          plantingDate: "",
-          harvestWindow: `${rec.harvestStart} to ${rec.harvestEnd}`,
-          volumeKg: rec.volumeKg,
-          supply: rec.supplyStatus,
-        });
-      }
-      publishProduction(cycles);
-      setNotice(
-        `Published ${cycles.length} production cycles to the production board.${unknown.size ? ` Skipped unknown farmer IDs: ${[...unknown].join(", ")}.` : ""}`,
-      );
-    }
-  }
-
   async function stage() {
-    if (!result || !onStage) return;
+    if (!result) return;
     const keys = fields.map((f) => f.key);
     // Cleaned rows keep their original column names, so the existing mapping still applies.
     const csvText = Papa.unparse({
@@ -219,16 +137,14 @@ export function PipelineWorkbench({
 
   return (
     <section className="card-surface mb-6 p-5">
-      <h2 className="text-lg font-semibold">
-        {mode === "sandbox" ? "Try the pipeline" : "Import, clean and stage"}
-      </h2>
+      <h2 className="text-lg font-semibold">Import, clean and stage</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Upload a CSV or Excel file exactly as the partner sent it. LocalGrow finds the header,
         removes footnotes, reshapes year columns, standardises names, units and dates, then
         validates every row.
-        {mode === "sandbox"
-          ? " Sandbox mode keeps results in this browser only; nothing is uploaded."
-          : " Cleaned rows are staged first; an operator must approve a batch before it feeds outputs."}
+        {
+          " Cleaned rows are staged first; an operator must approve a batch before it feeds outputs."
+        }
       </p>
       {error && (
         <p role="alert" className="mt-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
@@ -270,13 +186,6 @@ export function PipelineWorkbench({
         </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-3 text-xs">
-        <button
-          type="button"
-          onClick={() => void loadSample()}
-          className="rounded-md border px-3 py-1.5 font-semibold hover:bg-muted"
-        >
-          Load sample: {SAMPLES[datasetKey].label}
-        </button>
         <a
           className="py-1.5 text-primary underline"
           href={`/samples/${datasetKey === "statistics_observations" ? "statistics-observations-template.csv" : "localgrow-production-template.csv"}`}
@@ -291,6 +200,12 @@ export function PipelineWorkbench({
           </span>
         )}
       </div>
+      {datasetKey === "localgrow_production" && (
+        <p role="status" className="mt-3 text-xs text-muted-foreground">
+          No farmer profiles are connected yet. Production rows will be held until their farmer
+          identifiers can be verified.
+        </p>
+      )}
 
       {result && (
         <>
@@ -371,23 +286,13 @@ export function PipelineWorkbench({
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3">
-            {mode === "server" ? (
-              <button
-                onClick={() => void stage()}
-                disabled={busy || !mappingComplete}
-                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-              >
-                Stage cleaned import for review
-              </button>
-            ) : (
-              <button
-                onClick={publishSandbox}
-                disabled={!mappingComplete || result.report.valid === 0}
-                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-              >
-                Publish {result.report.valid} ready rows to the platform (sandbox)
-              </button>
-            )}
+            <button
+              onClick={() => void stage()}
+              disabled={busy || !mappingComplete}
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              Stage cleaned import for review
+            </button>
             <button
               onClick={logCsv}
               className="rounded-lg border px-4 py-2.5 text-sm font-semibold hover:bg-muted"

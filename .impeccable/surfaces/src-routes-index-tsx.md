@@ -12,19 +12,19 @@ related_targets: []
 
 ## User task
 
-LocalGrow teammates and prospective institutional reviewers understand the field-to-market coordination and proposed data relay, then trace a synthetic batch or choose a platform/partner view.
+LocalGrow teammates and prospective institutional reviewers understand the field-to-market coordination and proposed data relay, then explore the workflow or request a pilot conversation.
 
 ## Proof
 
-- Primary action: trace a bundled synthetic batch in `/demo`.
-- Secondary actions: explore a role view or open partner discovery.
-- A four-stage selectable route inspector explains source, mapping, checks, and authorized outputs without implying a live external connection.
+- Primary action: understand the proposed workflow in `/demo`; no sample batch is loaded.
+- Secondary actions: open Switchboard, sign in, or request a pilot conversation.
+- A four-stage route inspector explains source, mapping, checks, and authorized outputs without implying data has been connected.
 
 ## Constraints
 
-- Preserve all current navigation, routes, copy, and product behavior.
+- Preserve the Demo → Switchboard → Sign in navigation and pilot-contact path.
 - Retain the LocalGrow brand mark and bundled local photography.
-- Keep every photo identified as illustrative stock; keep synthetic data, advisory readiness, non-certification, no-payment, and no-live-Statistics-Botswana-connection boundaries explicit.
+- Keep every photo identified as illustrative stock. Do not add synthetic user-facing records or baseline claims; keep advisory readiness, non-certification, no-payment, and no-live-Statistics-Botswana-connection boundaries explicit.
 - Use local/system fonts only; no remote font, icon, or CSS dependencies.
 - Do not add unsupported figures or claims.
 - Preserve keyboard focus, semantic stage selection, reduced motion, and responsive navigation behavior.
@@ -39,4 +39,4 @@ Responsive behavior is code-grounded: the desktop two-column public hero reorgan
 
 ## Memorable moment
 
-The hero's local harvest photo and selectable four-gate route card makes the field-to-permitted-use concept tangible. A visitor can choose each gate and read its meaning while the proof remains visibly synthetic and the route remains unconnected.
+The hero's local harvest photo and selectable four-gate route card make the proposed field-to-permitted-use concept tangible. A visitor can choose each gate and read its meaning without sample records implying a real or connected dataset.

@@ -14,7 +14,7 @@ The primary operational user is the LocalGrow team member who prepares and revie
 
 LocalGrow coordinates Botswana horticulture supply and buyer demand by making readiness requirements visible and connecting farmers with relevant support and markets. The data switchboard is intended to receive multiple agricultural data inputs, normalize and validate them, retain provenance, and publish authorized outputs that can feed consistent product calculations.
 
-Success for the next demo means a teammate or Statistics Botswana reviewer can understand the proposed workflow, inspect a realistic sample, and give actionable answers about source schemas, identifiers, governance, and integration.
+Success for the next demo means a teammate or Statistics Botswana reviewer can understand the proposed workflow without confusing examples for evidence. The public demo is descriptive and contains no sample records. Public farmer sign-up creates a farmer account; role-protected workspaces are routed using the assigned account role.
 
 ## Positioning
 
@@ -22,9 +22,9 @@ LocalGrow coordinates farmers, buyers, and institutions; it does not take owners
 
 ## Operating Context
 
-The current application is a web platform with role-specific views and a limited CSV-first switchboard workflow. The Supabase project exists and its switchboard migration is applied to the project marked production. The user reports that an admin account has been created and elevated; sign-in, role behavior, and Auth redirect settings have not been independently verified. Existing readiness, land, post-harvest-loss, and matching views still use illustrative data and are not recalculated from imported records.
+The current application is a web platform with role-specific, protected workspaces and a limited CSV-first switchboard workflow. Email/password and Google authentication, farmer-only public sign-up, role lookup, workspace routing, and administrator role assignment are implemented in application code. The additive profile/role migration has not been applied: the linked Supabase project is marked production, and existing Auth users must remain untouched. Existing readiness, land, post-harvest-loss, and matching views have no user-facing records and are not recalculated from imported data.
 
-The user selected Vercel for hosting. No Vercel project or public deployment URL is configured yet; the current Vite/Nitro setup defaults to Cloudflare and the package deployment scripts use Wrangler. Until Vercel compatibility and access boundaries are verified, the shareable preview should expose only synthetic public surfaces; imports and approvals must remain behind authenticated server-side role checks.
+The user selected Vercel for hosting. The project is recorded as deployed at `https://localgrow-alt.vercel.app`; this continuation has not deployed its auth and data-removal changes. The linked Supabase project is marked production. Do not apply the new migration, change provider settings, or deploy these changes without the required user authorization. Keep imports and approvals behind authenticated server-side role checks.
 
 ## Capabilities and Constraints
 
@@ -32,7 +32,8 @@ The user selected Vercel for hosting. No Vercel project or public deployment URL
 - CSV/manual import is the initial connector; a live Statistics Botswana API is not assumed.
 - The official partner schema, sharing terms, identifiers, geography/time grain, update cadence, and accepted output definitions are not yet known.
 - Partner outputs must not expose farmer-level personal data without an approved basis.
-- Public demo data must be clearly labeled synthetic and must not imply a live integration or measured impact.
+- Do not bundle synthetic records or fabricated baseline figures in user-facing routes. The public demo explains the workflow without loading data.
+- Data contracts and calculation logic may remain available for future real-data integration; derived impact metrics require verified source records and dated baselines.
 - The linked Supabase project is marked production; create a separate staging project before import-flow testing or handling sensitive data.
 - Vercel runtime/build configuration, deployment credentials, Auth redirects for the deployed domain, monitoring, backups, retention, and operational procedures remain to be configured.
 - The intended handoff includes a structured discovery questionnaire for Statistics Botswana about its data lifecycle and integration requirements.
@@ -43,10 +44,10 @@ Use the LocalGrow name and preserve the Botswana horticulture product framing an
 
 ## Evidence on Hand
 
-- Existing application: `C:\Users\Taylith\workspaces\lovable-localgrow-export`
-- Product activity context: `C:\Users\Taylith\workspaces\Agrimart\LocalGrow Activity Timeline.md`
-- Existing screens and seeded LocalGrow records are illustrative, not partner-approved production data.
-- User-selected hosting target: Vercel; no deployment has been completed.
+- Working project: `C:\Users\Taylith\workspaces\localgrow-alt`
+- Product activity context and earlier source history are documented in `history.md`.
+- The prior Vercel deployment is recorded at `https://localgrow-alt.vercel.app`; current local auth and data-removal changes are not deployed.
+- No confirmed Statistics Botswana dataset, API documentation, data-sharing agreement, endorsement, or partner performance figures are available.
 - No confirmed Statistics Botswana dataset, API documentation, data-sharing agreement, endorsement, or partner performance figures are available.
 
 ## Product Principles

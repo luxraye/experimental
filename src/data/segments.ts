@@ -43,142 +43,9 @@ export interface Segment {
 const all = (v: "partial" | "met") =>
   Object.fromEntries(DIMENSIONS.map((d) => [d.id, v])) as Record<string, "partial" | "met">;
 
-export const SEGMENTS: Segment[] = [
-  {
-    id: "hospitality",
-    letter: "C",
-    name: "Hospitality / Fine Dining",
-    short: "Hospitality",
-    grade: "Class 1 / Specialty",
-    foodSafety:
-      "Food health inspector compliance; chemical-free spray; Pre-Harvest Interval (PHI) adherence",
-    coldChain: "Ventilated food-grade plastic totes",
-    packaging: "Pre-sorted and clean",
-    visual:
-      "High organoleptic quality (flavour, texture); pre-washed leaves free of dirt, insects, damage",
-    paymentTerms: "Negotiable",
-    paymentRoute: "Direct or via micro-factoring advance",
-    entryBarrier: "Low",
-    willingness: "High",
-    willingnessTier: "High / Low barrier",
-    phase: "Immediate pilot target",
-    priority: 1,
-    min: { ...all("partial"), quality: "met", traceability: "met", packaging: "met" },
-    critical: ["quality"],
-    standard: {
-      production: "Steady weekly supply of specialty items",
-      quality: "Class 1 / Specialty — flavour and texture first",
-      food_safety: "Inspector compliance, chemical-free spray, PHI adhered",
-      traceability: "Harvest date and plot recorded per delivery",
-      packaging: "Pre-sorted, clean, pre-washed leaves",
-      volume: "Small, reliable weekly volumes",
-      logistics: "Ventilated food-grade totes, same-day delivery",
-      compliance: "Invoice and supplier registration",
-    },
-  },
-  {
-    id: "catering",
-    letter: "D",
-    name: "Catering / Bulk Foodservice",
-    short: "Catering",
-    grade: "Class 2 / Processing",
-    foodSafety: "Basic municipal health certificates; trace batch labelling",
-    coldChain: "Ambient or refrigerated",
-    packaging: "Bulk 10–25kg crates or food-grade mesh sacks",
-    visual:
-      "Visual defects up to 15% accepted if flesh is sound; focus on yield per kg and bulk pricing",
-    paymentTerms: "Negotiable",
-    paymentRoute: "Direct or via aggregator",
-    entryBarrier: "Low",
-    willingness: "High",
-    willingnessTier: "High / Low barrier",
-    phase: "Immediate pilot target",
-    priority: 1,
-    min: all("partial"),
-    critical: ["volume"],
-    standard: {
-      production: "Bulk volumes around event dates",
-      quality: "Class 2 accepted — up to 15% visual defects if flesh sound",
-      food_safety: "Basic municipal health certificate",
-      traceability: "Batch label on each crate",
-      packaging: "Bulk 10–25kg crates or mesh sacks",
-      volume: "Bulk per-event volumes on time",
-      logistics: "Ambient or refrigerated — ambient OK",
-      compliance: "Basic invoice",
-    },
-  },
-  {
-    id: "tourism",
-    letter: "B",
-    name: "Tourism / Safari Lodges",
-    short: "Tourism",
-    grade: "Class 1 / Grade A",
-    foodSafety: "HACCP/GHP certification, pesticide-free declaration, wash-sanitisation clearance",
-    coldChain: "Temperature-controlled insulated crates, 4–6°C",
-    packaging: "Small-batch breathable packaging",
-    visual:
-      "High culinary aesthetics; specialty crops (microgreens, baby veg, herbs); uniform sizing for portion control",
-    paymentTerms: "30 days",
-    paymentRoute: "Via aggregator partner or escrow platform",
-    entryBarrier: "Moderate",
-    willingness: "Conditional",
-    willingnessTier: "Conditional / Moderate barrier",
-    phase: "Phase 2 — requires aggregation",
-    priority: 2,
-    min: {
-      ...all("partial"),
-      quality: "met",
-      food_safety: "met",
-      traceability: "met",
-      packaging: "met",
-      logistics: "met",
-    },
-    critical: ["food_safety", "logistics"],
-    standard: {
-      production: "Consistent weekly supply to remote lodges",
-      quality: "Class 1 / Grade A, uniform sizing for portions",
-      food_safety: "HACCP/GHP, pesticide-free declaration, wash clearance",
-      traceability: "Batch traceable plot-to-lodge",
-      packaging: "Small-batch breathable packaging",
-      volume: "Fixed weekly volumes for a full season",
-      logistics: "Cold chain 4–6°C in insulated crates",
-      compliance: "Registered supplier, 30-day invoicing",
-    },
-  },
-  {
-    id: "supermarkets",
-    letter: "A",
-    name: "Supermarkets / Retail Chains",
-    short: "Supermarkets",
-    grade: "Class 1 / Choice",
-    foodSafety: "Global GAP, MRL compliance, full farm-to-shelf traceability",
-    coldChain: "Unbroken 4–8°C",
-    packaging: "Standardised barcoded cartons or flow-wrap",
-    visual:
-      "Extreme uniformity in size, shape, colour; zero blemishes; 7–10 days remaining shelf life",
-    paymentTerms: "30 days",
-    paymentRoute: "Via aggregator partner (cash-on-delivery)",
-    entryBarrier: "High",
-    willingness: "Conditional",
-    willingnessTier: "High technical / Strict",
-    phase: "Phase 2 — later stage",
-    priority: 3,
-    min: all("met"),
-    critical: ["logistics", "packaging", "traceability", "food_safety"],
-    standard: {
-      production: "Year-round programme supply",
-      quality: "Class 1 / Choice, zero blemishes, 7–10 day shelf life",
-      food_safety: "Global GAP and MRL compliance",
-      traceability: "Full farm-to-shelf traceability",
-      packaging: "Barcoded cartons or flow-wrap",
-      volume: "Large fixed weekly volumes",
-      logistics: "Unbroken cold chain 4–8°C",
-      compliance: "Supplier audit, CIPA, tax clearance",
-    },
-  },
-];
+export const SEGMENTS: Segment[] = [];
 
-export const segmentById = (id: SegmentId) => SEGMENTS.find((s) => s.id === id)!;
+export const segmentById = (id: SegmentId) => SEGMENTS.find((s) => s.id === id);
 
 /** Segment-specific label for a dimension (Delivery reads as "Cold chain" where it matters). */
 export function dimLabel(dimId: string) {
@@ -247,6 +114,7 @@ const ORDER: Record<Match["status"], number> = {
 
 export const MATCHES: Match[] = REQUIREMENTS.flatMap((r) => {
   const seg = segmentById(r.segment);
+  if (!seg) return [];
   return FARMERS.filter((f) => cropMatches(f, r.crop))
     .map((f, i) => {
       const res = assessSegment(answersOf(f), seg);

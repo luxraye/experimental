@@ -1,10 +1,12 @@
 # LocalGrow Project Bible
 
 **Purpose:** The comprehensive working reference for LocalGrow's product intent, current application, data model, system boundaries, visual identity, operational setup, and remaining work.  
-**Last reconciled:** 2026-12-13  
-**Project root:** `C:\Users\Taylith\workspaces\lovable-localgrow-export`
+**Last reconciled:** 2026-12-15
+**Project root:** `C:\Users\Taylith\workspaces\localgrow-alt`
 
 This is a guide to what the project is intended to become and what the code actually does today. When they differ, this document calls out the gap rather than presenting a planned or illustrative behavior as a live capability. It does not contain passwords, API keys, access tokens, or values from `.env`.
+
+> **Current-state note:** This Bible retains historical analysis and older snapshots in sections 3–15. The executive brief, operational snapshot, and section 17 supersede older claims about bundled synthetic records, public demo fixtures, authentication, and deployment.
 
 ## 1. Executive brief
 
@@ -12,7 +14,7 @@ LocalGrow is a Botswana horticulture coordination platform. It helps farmers und
 
 The project's central metaphor is an agricultural dispatch desk joined to a data-routing console. Every hand-off should make its source, transformation, review status, permission, and destination understandable.
 
-The current application includes a shareable synthetic preview and an initial CSV-first switchboard workflow for two defined data shapes. Most farmer, buyer, programme, readiness, land, matching, field-officer, laboratory, and economic figures remain illustrative local data. The switchboard migration is applied to the user's Supabase project, which is marked production. The user reports that an admin account has been created and elevated, but sign-in and role behavior are unverified. These facts do not establish that the wider product views are production-backed, that a Statistics Botswana integration exists, or that a partner has approved any data use.
+The current source implements a public workflow explanation without sample records, protected role-based workspaces, email/password and Google authentication, farmer-only public sign-up, and an initial CSV-first switchboard workflow for two data contracts. User-facing farmer, buyer, programme, readiness, land, matching, field-officer, laboratory, and economic records are not bundled. The original switchboard migration is recorded as applied to the production-linked Supabase project; the additive user-profile/role migration is not applied. The user's existing Auth users must remain untouched. No Statistics Botswana integration or approved partner data use is established.
 
 ### Current operational snapshot
 
@@ -20,12 +22,12 @@ The current application includes a shareable synthetic preview and an initial CS
 - **Supabase CLI:** installed locally as a development dependency; version 3.6.0 was verified.
 - **Supabase project:** `localgrow`, ref `otqsvyqpasosdccnqcca`, region `eu-west-1`, on the `main` production branch.
 - **Local connection:** the app's Vite and server environment variable names are set in the root `.env`, which is ignored by `.gitignore`. Do not copy its values into tracked files or documentation.
-- **Database:** `supabase/migrations/20261212120000_switchboard_pipeline.sql` is applied; a later CLI dry run found no pending migrations.
-- **Authentication:** The user reports that an admin account has been created and elevated. Sign-in, effective role, and Auth redirect behavior have not been independently verified.
-- **Hosting:** The user selected Vercel. No Vercel project or public URL exists yet; current build/deploy configuration defaults to Cloudflare and uses Wrangler.
+- **Database:** `supabase/migrations/20261212120000_switchboard_pipeline.sql` is recorded as applied. `supabase/migrations/20261215120000_user_profiles_and_roles.sql` is additive and has not been applied.
+- **Authentication:** Email/password and Google flows, farmer-only public sign-up, role routing, guarded workspaces, and admin role management are implemented in code. Provider configuration and end-to-end account behavior are unverified.
+- **Hosting:** Vercel deployment is recorded at `https://localgrow-alt.vercel.app`. This source continuation has not been deployed; the live site may still show the older synthetic-data version.
 - **Partner connection:** no Statistics Botswana API, live feed, approved data contract, sharing agreement, or partner endorsement is configured.
 
-The Supabase project is labelled production, not staging. Use synthetic data only until a separate non-production environment, partner permissions, retention, and operating controls are agreed.
+The Supabase project is labelled production, not staging. Do not apply the new migration or change its Auth settings without explicit approval. Use a separate staging project for account, role, or import integration tests.
 
 ## 2. Product truth and non-negotiable boundaries
 
@@ -43,13 +45,13 @@ The Supabase project is labelled production, not staging. Use synthetic data onl
 - It does not process, hold, guarantee, or escrow payments.
 - It is not a live Statistics Botswana connector or a source of official Statistics Botswana observations.
 - It does not establish an endorsement or agreement with Statistics Botswana, NARDI, MoLA, BITC, BoHoCo, or any named buyer or service provider.
-- Its seeded farmers, buyers, partner names, lab events, programme activity, timelines, prices, impact estimates, land-use history, and forecasts are not verified production evidence.
+- User-facing seeded farmers, buyers, partner names, lab events, programme activity, timelines, prices, impact estimates, land-use history, and forecasts have been removed from the current source.
 
 ### Evidence language
 
 Keep these categories distinct in interface copy, charts, exports, and presentations:
 
-1. **Illustrative / synthetic:** fabricated examples used to demonstrate a workflow.
+1. **Illustrative / synthetic:** fabricated examples used to demonstrate a workflow. Do not include these in user-facing routes under the current product decision.
 2. **Source-reported:** supplied by a source, but not independently verified by LocalGrow.
 3. **Observed / officer-recorded:** documented by a named authorized person, with date and provenance; this is still not certification.
 4. **Externally verified:** a claim explicitly made by the relevant authorized external body, associated with its scope, date, and evidence.
@@ -275,21 +277,21 @@ The AI onboarding server function (`src/lib/onboard.functions.ts`) forwards uplo
 | Path                                          | Responsibility                                                                                                              |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `src/routes/`                                 | File-based page routes and page-level interactions.                                                                         |
-| `src/components/lg/`                          | Product components: shell/brand, badges, compliance, land, payments, PHL, institutional panels, and switchboard aggregates. |
+| `src/components/lg/`                          | Product components: authenticated role-aware shell, empty states, brand, and switchboard pipeline.                         |
 | `src/components/ui/`                          | Shared shadcn/Radix primitives.                                                                                             |
-| `src/data/mock.ts`                            | Main static farmer, buyer, requirement, production, readiness, evidence, action, user, and audit fixtures.                  |
-| `src/data/segments.ts`                        | Segment requirements, readiness scoring, and seeded requirement/farmer matches.                                             |
-| `src/data/land.ts`                            | Utilization formulas and dated illustrative land snapshots.                                                                 |
-| `src/data/phl.ts`                             | PHL, harvest timing, officer, and policy scenario calculations.                                                             |
-| `src/data/payments.ts`                        | Informational payment routes and illustrative drop-off points.                                                              |
-| `src/data/compliance.ts`                      | Synthetic lab statuses and proposed matching gate.                                                                          |
-| `src/data/switchboard.ts`, `src/data/demo.ts` | Canonical import contracts, mapping/validation, export logic, and synthetic demo fixtures.                                  |
+| `src/data/mock.ts`                            | Shared farmer, buyer, production, readiness, evidence, action, user, and audit schemas; no seeded records.                  |
+| `src/data/segments.ts`                        | Segment scoring contracts; no sample segment standards or matches.                                                         |
+| `src/data/land.ts`                            | Land-utilization calculations; no dated sample records.                                                                    |
+| `src/data/phl.ts`                             | Data-driven PHL and harvest-timing calculations; no seeded assumptions or national baseline.                               |
+| `src/data/payments.ts`                        | Payment-pathway schemas; no sample partner routes or drop-off points.                                                       |
+| `src/data/compliance.ts`                      | Lab-test schema; no sample statuses or policy claims.                                                                       |
+| `src/data/switchboard.ts`                     | Canonical import contracts, mapping/validation, and export logic.                                                           |
 | `src/lib/switchboard.functions.ts`            | Authenticated switchboard server functions.                                                                                 |
 | `src/lib/onboard.functions.ts`                | AI draft extraction from onboarding material.                                                                               |
 | `src/integrations/supabase/`                  | Browser Supabase client, auth middleware, generated types, and separate service-role helper stub.                           |
 | `supabase/migrations/`                        | Database migrations.                                                                                                        |
 | `public/images/`                              | Local bundled Field Signal photographs.                                                                                     |
-| `public/samples/`                             | Demo onboarding materials.                                                                                                  |
+| `public/samples/`                             | Blank CSV import templates only.                                                                                            |
 | `DESIGN.md`                                   | Normative Field Signal token system and visual rules.                                                                       |
 | `.impeccable/surfaces/`                       | Per-surface design briefs for public walkthrough and workspace shell.                                                       |
 | `PRODUCT.md`                                  | Durable product audience, positioning, constraints, and product principles.                                                 |
@@ -333,7 +335,7 @@ npm run build
 npm run preview
 ```
 
-The current focused test suite is `src/data/switchboard.test.ts` and `src/data/demo.test.ts`, with six tests covering both sample contracts, parsing/validation, duplicate rows, invalid dates, and CSV export. Historical full-repo lint reports formatting findings in unrelated files; do not describe the repository-wide lint as clean without rerunning it.
+The focused test suite covers import contracts, parser/cleaner behavior using test-only fixtures, duplicate rows, invalid dates, and CSV export. Public demo fixtures and baseline metrics were removed. Historical full-repo lint reports formatting findings in unrelated files; do not describe the repository-wide lint as clean without rerunning it.
 
 ### Supabase setup in the current workspace
 
@@ -449,8 +451,8 @@ Read these files alongside this Bible when making changes:
 - **Workspace invariants:** `AGENTS.md`.
 - **Prior product backlog:** `roadmap.md`.
 - **Route source:** `src/routes/`.
-- **Seeded domain model:** `src/data/mock.ts`, `src/data/segments.ts`, `src/data/land.ts`, `src/data/phl.ts`, `src/data/payments.ts`, and `src/data/compliance.ts`.
-- **Import pipeline:** `src/data/switchboard.ts`, `src/data/demo.ts`, `src/routes/switchboard.tsx`, `src/lib/switchboard.functions.ts`, and `supabase/migrations/20261212120000_switchboard_pipeline.sql`.
+- **Domain schemas and calculations:** `src/data/mock.ts`, `src/data/segments.ts`, `src/data/land.ts`, `src/data/phl.ts`, `src/data/payments.ts`, and `src/data/compliance.ts`; do not reintroduce synthetic user-facing records.
+- **Import pipeline:** `src/data/switchboard.ts`, `src/routes/switchboard.tsx`, `src/lib/switchboard.functions.ts`, and `supabase/migrations/20261212120000_switchboard_pipeline.sql`. CSV test fixtures are private to the test suite.
 - **Authentication:** `src/integrations/supabase/auth-middleware.ts`, `src/integrations/supabase/client.ts`, and the Supabase migration policies.
 - **AI onboarding:** `src/routes/admin_.onboard.tsx` and `src/lib/onboard.functions.ts`.
 - **Brand system:** `src/styles.css`, `src/components/lg/Brand.tsx`, `src/components/lg/PhotoPanel.tsx`, `src/components/lg/Shell.tsx`, and `public/images/`.
@@ -458,3 +460,12 @@ Read these files alongside this Bible when making changes:
 ### Maintenance rule
 
 Update this Bible when product positioning, a verified integration, persistence model, role policy, data contract, deployment state, or major surface changes. Record the date and distinguish user-reported partner context from confirmed evidence. Never paste passwords, API keys, access tokens, private personal data, or sensitive partner files into this document.
+
+## 17. Account and data-surface update (2026-12-15)
+
+- Public email/password sign-up creates farmer accounts only. Google sign-in/sign-up is supported by application code; both flows use the current origin's `/login` callback.
+- Existing Supabase Auth users are preserved. The additive profile/role migration backfills missing profiles and maps existing switchboard membership roles. The linked project is marked production, so the migration and provider settings have not been changed.
+- A single `dashboard_role` controls workspace routing. Administrators can list accounts and assign roles; the server-side RPC enforces administrator access and prevents self-demotion. Partner-viewer/institution accounts are limited to aggregate partner surfaces. These behaviors have typechecked and built, but have not been integration-tested against staging or a database.
+- All workspace routes are protected; `/` and `/demo` remain public. The public demo now explains the flow without fixture rows. Public CSVs are blank templates; messy CSVs are private test fixtures.
+- User-facing mock records and baseline metrics were removed. Schemas and calculation contracts remain, and history-dependent land activation metrics remain unavailable unless dated source records are provided.
+- Current code validation passed: TypeScript, targeted ESLint, 24 tests, and Vercel-targeted build. No migration, deployment, or production Auth setting was changed.

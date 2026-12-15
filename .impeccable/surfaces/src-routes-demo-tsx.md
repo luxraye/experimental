@@ -12,22 +12,22 @@ related_targets: ["src/routes/index.tsx"]
 
 ## User task
 
-Visitors understand how synthetic agricultural source records could be mapped, checked, routed, and consumed, then can request a pilot conversation.
+Visitors understand the proposed receive → map → check → preview workflow without confusing a mock batch with evidence, then can request a pilot conversation.
 
 ## Proof
 
-- Visitors can change between synthetic source datasets and isolate each pipeline stage.
-- The walkthrough shows the local contract mapping, held-row reason, and local output preview.
+- Visitors can select a pipeline stage and read what it would do; no source rows or output records are loaded.
+- The walkthrough makes clear that upload, approval, and partner connection are not part of this public demo.
 - The copy and UI retain the no-upload, no-approval, no-live-connection, and no-institutional-endorsement boundaries.
 - The partner questionnaire is a separate handout, not an application route or public-navigation item.
 
 ## Constraints
 
-- Keep every example explicitly synthetic and align the public navigation to Demo, Switchboard, and Sign in.
+- Do not add sample records or synthetic metrics; align the public navigation to Demo, Switchboard, and Sign in.
 - The walkthrough must work without Supabase and must not imply a live Statistics Botswana connector or data sharing.
 - The separate questionnaire handout is a discussion guide; do not request credentials or personal data.
 - Stock photography is illustrative and must not imply a LocalGrow farmer, Botswana location, partner evidence, or live supply.
-- Preserve stage semantics, source switching, 2px keyboard focus, and reduced-motion behavior.
+- Preserve stage semantics, 2px keyboard focus, and reduced-motion behavior; do not restore source switching or row previews.
 
 ## Chosen direction
 
@@ -39,4 +39,4 @@ Pilot contact uses the same public typography, cobalt actions, pale surfaces, an
 
 ## Memorable moment
 
-A visibly held row remains visible with its reason while valid rows continue to a clearly labeled local output preview. The hero pipeline makes the source-to-output route immediately legible without presenting it as a live feed.
+The hero pipeline makes the proposed source-to-output route legible while the absence of sample records keeps the distinction between workflow design and verified data unmistakable.

@@ -28,16 +28,12 @@ A telephone switchboard does not make the calls. It connects the right line to t
 5. **Waits for a human** to approve a batch.
 6. **Routes** approved records to the views that use them, with source and date attached.
 
-## 4. What works today (live demo, ~5 minutes)
+## 4. Current prototype scope (not partner-connected)
 
-1. Open `/switchboard`, choose _Statistics Botswana aggregate observations_, **Load sample** (a deliberately messy table: title rows, footnote marks, `..` for missing, thousands separators, a wide year layout, a typo'd value).
-2. Show the **cleaning report**: layout fixes, grouped value fixes with before/after and source row, and the warnings that need a person.
-3. Point to the **held row**: an implausible value is not published; it waits for review.
-4. **Publish** (sandbox) then open `/institution`: the _Statistics Botswana context_ panel now shows district figures beside LocalGrow's own farmers, with source and import date.
-5. Repeat with the production sheet: bags are held (not weights), unknown farmer IDs are flagged, near-duplicates are caught, accepted cycles appear on the production board.
-6. Signed-in operators use the same screen to stage a batch to the database; an operator approves it; only approved batches feed outputs.
-
-Verified in this build: 27 automated tests including the messy sample files; browser run of the full flow.
+- `/demo` is a public, read-only explanation of the receive → map → check → preview workflow. It does not load sample rows, accept uploads, or connect to a partner.
+- `/switchboard` contains the CSV mapping, cleaning, validation, staging, and review workflow for two proposed data contracts. User-profile and role setup is implemented in application code, but the new migration has not been applied to the production-linked Supabase project.
+- Farmer, buyer, institutional, production, readiness, land, PHL, and matching workspaces show empty states until verified records are connected.
+- Automated tests cover the data contracts and pipeline transformations. They do not establish an end-to-end account, database, or partner-data flow.
 
 ## 5. What we need from Statistics Botswana
 
@@ -57,9 +53,9 @@ Verified in this build: 27 automated tests including the messy sample files; bro
 ## 7. Honest limits (say these out loud)
 
 - The Statistics schema is **our proposal**, not a confirmed partner contract.
-- Existing readiness, land, post-harvest-loss and matching screens still use **illustrative data**; only the partner-context panels and the production board read imported records.
+- Readiness, land, post-harvest-loss and matching calculations have no user-facing records or verified source data connected.
 - No signed data-sharing agreement or paid pilot is evidenced yet; fulfilment economics and willingness to pay are untested (our own 30/60/90 plan says so).
-- Sandbox mode stores results in the browser only. Signed-in mode requires a provisioned Supabase account and the appropriate operator role (`docs/ACCESS.md`). Password sign-in does not require redirect URLs; configure them only for email confirmation, password recovery, or another email-based flow.
+- Email/password and Google authentication are implemented in application code. Public email/password sign-up assigns the farmer role; other roles require an administrator. The profile/role migration and provider configuration remain unapplied on the production-linked Supabase project. See `docs/ACCESS.md`; do not test against production without explicit approval.
 - Figures quoted in earlier decks (land utilisation, farm counts, import bill) are **unverified** and should be checked against Statistics Botswana's own releases before they appear in anything external.
 
 ## 8. Suggested ask

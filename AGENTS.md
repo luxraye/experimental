@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep land calculations and illustrative pilot records in a shared browser-safe data module; all land views derive metrics from it to avoid inconsistent impact figures.
-- PHL risk, officer verification, harvest-window and policy metrics live in src/data/phl.ts; views derive from it so figures stay consistent.
-- Keep illustrative lab results and the crop-specific formal matching gate in a browser-safe compliance module; matching, assessment and partner views must derive from the same records so pending or failed tests cannot display as permitted matches.
-- Keep partner CPI scenarios and officer activity derived from shared policy data; simulated national trends must not be treated as measured farmer impact.
+- Keep land calculations in a shared browser-safe data module; derive activation metrics only from supplied, dated source records. Do not generate baseline histories or impact figures.
+- Keep PHL risk, officer verification, harvest-window and policy calculations in shared data modules. Do not bundle synthetic records or simulated national metrics in user-facing views.
+- Keep the compliance schema and crop-specific formal matching gate in a browser-safe module; any future match decision must use connected, verified lab records so pending or failed tests cannot display as permitted matches.
+- Keep calculation contracts reusable, but do not seed partner CPI scenarios, officer activity, lab results, or farmer-impact claims. Show unavailable states until verified sources are connected.

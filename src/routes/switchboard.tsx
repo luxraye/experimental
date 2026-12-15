@@ -10,7 +10,6 @@ import {
   type SwitchboardImportIssue,
 } from "@/data/switchboard";
 import { PipelineWorkbench, type StagePayload } from "@/components/lg/PipelineWorkbench";
-import { replaceServerStatistics } from "@/lib/demo-store";
 import { SignInForm } from "@/components/lg/SignInForm";
 import { SUPABASE_CONFIGURED, useSession } from "@/lib/use-session";
 import {
@@ -75,7 +74,6 @@ function Switchboard() {
         const nextDashboard = await getDashboard();
         if (!active) return;
         setDashboard(nextDashboard);
-        replaceServerStatistics(nextDashboard.statisticsObservations);
         if (nextRole === "operator" || nextRole === "admin") {
           setBatches(await getBatches());
         }
@@ -318,7 +316,7 @@ function Switchboard() {
                 ))}
               </section>
 
-              {canOperate && <PipelineWorkbench mode="server" busy={busy} onStage={stageCleaned} />}
+              {canOperate && <PipelineWorkbench busy={busy} onStage={stageCleaned} />}
 
               <section className="mb-6">
                 <h2 className="mb-3 text-lg font-semibold">Import history</h2>
@@ -525,11 +523,6 @@ function Switchboard() {
             </>
           )}
         </>
-      )}
-      {!authLoading && !session && (
-        <div className="mt-6">
-          <PipelineWorkbench mode="sandbox" />
-        </div>
       )}
     </AppShell>
   );

@@ -10,7 +10,7 @@
     "deploy": "vercel deploy --prod",
     "deploy:cloudflare": "npm run build && wrangler deploy --config .output/server/wrangler.json",
     "preview": "npm run build && wrangler dev --config .output/server/wrangler.json --ip 127.0.0.1 --port 4173",
-    "test": "tsx --test src/data/*.test.ts src/lib/pipeline/*.test.ts",
+    "test": "tsx --test src/data/*.test.ts src/lib/*.test.ts src/lib/pipeline/*.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "tsc --noEmit && eslint . && npm test",

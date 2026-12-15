@@ -15,11 +15,8 @@ import {
   Sprout,
   Store,
 } from "lucide-react";
-import { BaitsApiPlaceholder } from "@/components/lg/Compliance";
 import { BrandLockup } from "@/components/lg/Brand";
 import { PhotoPanel } from "@/components/lg/PhotoPanel";
-import { FARMERS, PRODUCTION, REQUIREMENTS, metCount } from "@/data/mock";
-import { MATCHES } from "@/data/segments";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -36,7 +33,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Explore LocalGrow workspaces and a sample workflow for agricultural data mapping, validation, and routing.",
+          "Explore LocalGrow workspaces and its agricultural data mapping, validation, and routing workflow.",
       },
     ],
   }),
@@ -137,10 +134,6 @@ const ROUTE_STEPS = [
 
 function Landing() {
   const [activeStage, setActiveStage] = useState(0);
-  const ready = FARMERS.filter(
-    (farmer) => farmer.readiness === "buyer_ready" || farmer.readiness === "verified",
-  ).length;
-  const volume = PRODUCTION.reduce((sum, cycle) => sum + cycle.volumeKg, 0);
 
   return (
     <main className="lg-public-page lg-home-redesign">
@@ -172,14 +165,14 @@ function Landing() {
           </p>
           <div className="lg-home-hero-actions">
             <Link to="/demo" className="lg-button lg-button--signal">
-              Trace a sample batch <ArrowRight size={16} aria-hidden="true" />
+              See the data workflow <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link to="/farmer" className="lg-button lg-button--outline">
-              Explore a platform view <ArrowUpRight size={15} aria-hidden="true" />
+            <Link to="/login" className="lg-button lg-button--outline">
+              Sign in to your workspace <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
           <p className="lg-home-hero-note">
-            Sample records only · no live Statistics Botswana feed or partner data.
+            No sample records are loaded · source data appears only when verified and connected.
           </p>
         </div>
         <article className="lg-home-route-card" aria-label="Data route overview">
@@ -201,7 +194,7 @@ function Landing() {
               </div>
               <span className="lg-home-route-badge">Four stages</span>
             </div>
-            <div className="lg-home-stage-list" role="group" aria-label="Sample route stages">
+            <div className="lg-home-stage-list" role="group" aria-label="Data workflow stages">
               {HOME_ROUTE_STAGES.map((stage, index) => (
                 <button
                   type="button"
@@ -262,23 +255,13 @@ function Landing() {
       </section>
 
       <section className="lg-home-section pt-0">
-        <dl className="lg-ledger-band">
-          <h2>Portfolio snapshot</h2>
-          {[
-            ["Farmers", `${FARMERS.length}`],
-            ["Buyer fit", `${ready}`],
-            ["Forward supply", `${(volume / 1000).toFixed(1)} t`],
-            ["Requirements", `${REQUIREMENTS.length}`],
-          ].map(([label, value]) => (
-            <div key={label} className="lg-ledger-stat">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-2 text-right text-xs text-muted-foreground">
-          Sample values · {MATCHES.length} requirement-specific assessments
-        </p>
+        <div className="lg-home-section-heading">
+          <h2>No sample portfolio values.</h2>
+          <p>
+            Farmer, buyer, production, compliance and national-indicator records are not included
+            until verified sources are connected.
+          </p>
+        </div>
       </section>
 
       <section className="lg-home-section">
@@ -295,8 +278,8 @@ function Landing() {
               coordination problem. Requirements, gaps and evidence stay connected to the decisions
               each role needs to make.
             </p>
-            <Link to="/buyer/matching" className="lg-inline-link">
-              See requirement-specific matching <ArrowRight size={15} aria-hidden="true" />
+            <Link to="/demo" className="lg-inline-link">
+              Explore the data workflow <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -317,12 +300,9 @@ function Landing() {
             />
             <div className="lg-home-gallery-note">
               <h3>A route you can inspect.</h3>
-              <p>
-                Follow one sample batch through source headers, mapping, validation and output
-                review.
-              </p>
+              <p>Review the stages a source file follows before approved outputs are routed.</p>
               <Link to="/demo" className="lg-inline-link">
-                Open the switchboard walkthrough <ArrowRight size={15} aria-hidden="true" />
+                View the workflow <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -334,9 +314,9 @@ function Landing() {
           <div className="lg-role-directory-intro">
             <h2>Different roles. One connected picture.</h2>
             <p>
-              Explore the workspaces for readiness, buyer matching, field activity and data routing.
+              Workspaces are protected and assigned to one role per account. New public sign-ups
+              start in the farmer workspace.
             </p>
-            <BaitsApiPlaceholder />
           </div>
           <nav className="lg-role-list" aria-label="Choose a platform view">
             {ROLES.map((role) => (

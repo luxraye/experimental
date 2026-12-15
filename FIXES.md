@@ -28,7 +28,7 @@ Legend: **P1** breaks core use · **P2** feature wrong or inert · **P3** polish
 
 ## C. Features that are inert, broken or Lovable-only
 
-- [x] **C1 (P1) "Scan paper form photo" 404s.** `/samples/paper-form.jpg` is missing. Add a synthetic sample form.
+- [x] **C1 (P1) "Scan paper form photo" 404s.** The synthetic paper-form scanner was retired with mock farmer onboarding; no sample form is shipped.
 - [x] **C2 (P1) AI onboarding is Lovable-only.** `openai/gpt-6-astra` through `@lovable.dev/ai-gateway` fails off Lovable. Call the Anthropic API when `ANTHROPIC_API_KEY` is set, fall back to the gateway, and return a clear message when neither is configured.
 - [x] **C3 (P2) Onboarded farmers are lost on refresh.** Persist added farmers and audit entries in browser storage and rehydrate them.
 - [x] **C4 (P2) Segment editor, action statuses and new buyer requirements reset on refresh.** Persist them the same way (clearly labelled as demo storage).

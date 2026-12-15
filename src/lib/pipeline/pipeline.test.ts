@@ -6,8 +6,9 @@ import { runPipeline } from "./index";
 import { canonicalGeography, parseLooseDate, parseLooseNumber, parsePeriod } from "./clean";
 
 const load = (file: string) =>
-  Papa.parse<string[]>(readFileSync(`public/samples/${file}`, "utf8"), { skipEmptyLines: false })
-    .data;
+  Papa.parse<string[]>(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8"), {
+    skipEmptyLines: false,
+  }).data;
 
 describe("cleaning primitives", () => {
   test("numbers", () => {

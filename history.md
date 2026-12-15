@@ -1,8 +1,8 @@
 # LocalGrow project history
 
-**Last updated:** 2026-12-13  
-**Project folder:** `C:\Users\Taylith\workspaces\lovable-localgrow-export`  
-**Status:** Supabase CLI 3.6.0 is installed and authenticated; the `localgrow` project is linked locally and the switchboard migration is applied to the project marked production. App keys are configured in the ignored local `.env`. The user reports that an admin account has been created and elevated, but end-to-end sign-in and role behavior are not verified. Vercel has been selected as the hosting target; no Vercel project or public deployment URL has been created.
+**Last updated:** 2026-12-15
+**Current project folder:** `C:\Users\Taylith\workspaces\localgrow-alt` (older chronology below refers to the Lovable export)
+**Current status:** The prior version is recorded as deployed to Vercel at `https://localgrow-alt.vercel.app`; the latest account and data-removal changes are not deployed. The original switchboard migration is recorded as applied to the production-linked Supabase project. The additive user-profile/role migration and provider changes have not been applied. Existing Auth users must be preserved.
 
 This document records the goals, analysis, implementation, sources, verification, and outstanding work captured in the conversation and the current project files. Earlier conversation dates were not recorded, so the chronology below follows the order of work rather than assigning dates that are not known.
 
@@ -288,3 +288,38 @@ This update records work in the `localgrow-alt` repository after the historical 
 - The user requested the public navigation be Demo → Switchboard → Sign in, removal of partner-question links from the public landing page and demo, and a “Request a pilot conversation” path using the contact details they supplied.
 - The user explicitly chose to keep Buyer segments in the app and retain the four national baseline metrics with the existing BETP / NDP 12 reference context and the caveat that these are not measured LocalGrow outcomes. No per-metric citations were found; none should be invented.
 - The approved plan is implemented in the `localgrow-alt` worktree. Build, typecheck, targeted lint, unit tests, route checks, and desktop DOM checks passed. A dedicated mobile viewport review and deployment have not been completed; no commit or push was made.
+
+## 11. Accounts, roles, and removal of user-facing synthetic records (2026-12-15)
+
+The user asked to start the next development phase with accounts, roles, and routing before broader dashboard-to-dashboard data services or CSV integration. Confirmed decisions:
+
+- Keep all existing Supabase Auth users; do not delete, replace, or reset accounts.
+- Support email/password and Google sign-up/sign-in; do not use magic links.
+- Public sign-up creates farmer accounts only. An administrator assigns any other role. Each account has one dashboard role.
+- Protect all workspace routes; keep `/` and `/demo` public.
+- Remove all user-facing seeded/synthetic records, demo CSV fixtures, and baseline metrics. Preserve reusable schemas, pipeline logic, and calculations for later real-data integration.
+- Do not implement the broader cross-dashboard API/data-service in this account-focused phase.
+- The linked Supabase project is marked production. Do not apply the role migration or change its Auth provider settings without explicit approval.
+
+### Application implementation
+
+- Added `src/lib/dashboard-roles.ts` for single-role types, workspace navigation, default destinations, and path ownership checks.
+- Added `src/lib/user-profiles.functions.ts` for authenticated role lookup, administrator-only account listing, and administrator role assignment.
+- Added `supabase/migrations/20261215120000_user_profiles_and_roles.sql`. It creates an additive `user_profiles` table, backfills existing `auth.users` without changing those Auth rows, maps existing switchboard membership roles, adds an auth-user trigger for new profiles, enforces RLS, and provides a role-assignment RPC. The RPC keeps switchboard roles synchronized and prevents administrator self-demotion.
+- Updated `/login` and `SignInForm` for email/password signup/sign-in and Google OAuth. New public accounts default to the farmer role; other roles are assigned by an admin. Supabase email-confirmation and Google-provider settings are external dashboard configuration and remain unchanged.
+- Updated the shared shell to verify the authenticated session and assigned role for each workspace path; removed localStorage-based role switching.
+- Added real user listing and role assignment to `/admin`; added honest empty states to workspaces.
+- Removed user-facing mock records and sample portfolio/baseline outputs. Public CSVs are blank templates; messy input fixtures now live under `src/lib/pipeline/fixtures/` for tests only.
+- Removed role/demo stores and browser-only mock-data UI. The public home and `/demo` no longer display sample/seeded values or fixture rows.
+- Retained data contracts and pipeline/calculation helpers. Land activation metrics now require complete dated baseline records; empty/no-history values are unavailable (`null`) rather than fabricated zeros.
+- Updated account/deployment documentation, README, product Bible, roadmap, pitch notes, handover, repository guidance, and affected surface briefs to distinguish current source state from the older deployment.
+
+### Verification and remaining work
+
+- `npm run typecheck` — passed.
+- `npm test` — 24 tests passed, including land-history availability, source-baseline calculations, and role-route restrictions.
+- Targeted ESLint on changed TypeScript files — passed.
+- `npm run build` — passed with the Vercel Nitro preset.
+- No migration was applied, no Supabase provider setting was changed, and no deployment or database integration test was performed.
+- Current account behavior has not been tested end-to-end against a staging Supabase project. The production-linked project must not be used for exploratory account testing.
+- The last recorded Vercel deployment predates these changes and may still expose the previous synthetic preview. Do not report the live site as reflecting this source until a user-authorized deployment is completed and checked.
