@@ -1,7 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { Loader2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/lg/Brand";
 import { PhotoPanel } from "@/components/lg/PhotoPanel";
 import {
@@ -13,7 +11,7 @@ import {
   type DashboardRole,
   type WorkspaceRole,
 } from "@/lib/dashboard-roles";
-import { getCurrentDashboardRole } from "@/lib/user-profiles.functions";
+import { useDashboardRole } from "@/lib/use-dashboard-role";
 import { SUPABASE_CONFIGURED, useSession } from "@/lib/use-session";
 
 export type Role = WorkspaceRole;
@@ -38,52 +36,52 @@ type AccessState = "checking" | "signed_out" | "unassigned" | "denied" | "error"
 
 export function AppShell(props: AppShellProps) {
   const pathname = useLocation({ select: (location) => location.pathname });
-  const getRole = useServerFn(getCurrentDashboardRole);
-  const { session, userId, loading, signOut } = useSession();
-  const [access, setAccess] = useState<AccessState>("checking");
-  const [assignedRole, setAssignedRole] = useState<DashboardRole | null>(null);
-  const [checkedKey, setCheckedKey] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  const requestKey = `${userId ?? ""}:${pathname}`;
-
-  useEffect(() => {
-    if (!SUPABASE_CONFIGURED || loading) return;
-    if (!userId) {
-      setAssignedRole(null);
-      setCheckedKey(requestKey);
-      setAccess("signed_out");
-      return;
-    }
-
-    let active = true;
-    setAccess("checking");
-    setCheckedKey(requestKey);
-    void getRole()
-      .then((role) => {
-        if (!active) return;
-        if (!role) {
-          setAssignedRole(null);
-          setAccess("unassigned");
-          return;
-        }
-        setAssignedRole(role);
-        setAccess(dashboardRoleOwnsPath(role, pathname) ? "allowed" : "denied");
-      })
-      .catch(() => {
-        if (active) setAccess("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt, getRole, loading, pathname, requestKey, userId]);
-
+  const { session, userId, loading, error: sessionError, signOut, refreshSession } = useSession();
+  const roleQuery = useDashboardRole(userId);
+  const [signOutError, setSignOutError] = useState("");
+  const assignedRole = roleQuery.data ?? null;
   const currentAccess: AccessState = !SUPABASE_CONFIGURED
     ? "error"
-    : loading || checkedKey !== requestKey
+    : loading
       ? "checking"
-      : !session
-        ? "signed_out"
-        : access;
+      : !session && sessionError
+        ? "error"
+        : !session
+          ? "signed_out"
+          : roleQuery.isPending
+            ? "checking"
+            : roleQuery.isError && roleQuery.data === undefined
+              ? "error"
+              : !assignedRole
+                ? "unassigned"
+                : dashboardRoleOwnsPath(assignedRole, pathname)
+                  ? "allowed"
+                  : "denied";
+
+  function handleSignOut() {
+    setSignOutError("");
+    void signOut().catch((cause: unknown) => {
+      setSignOutError(cause instanceof Error ? cause.message : "Could not sign out.");
+    });
+  }
+
+  if (currentAccess === "checking") {
+    return (
+      <AppShellLayout
+        {...props}
+        role={props.role}
+        email={session?.user.email ?? null}
+        onSignOut={handleSignOut}
+        signOutError={signOutError}
+      >
+        <section role="status" aria-busy="true" className="space-y-3">
+          <p className="text-sm text-muted-foreground">Opening your workspace…</p>
+          <div aria-hidden="true" className="h-20 animate-pulse rounded-lg bg-muted" />
+          <div aria-hidden="true" className="h-32 animate-pulse rounded-lg bg-muted" />
+        </section>
+      </AppShellLayout>
+    );
+  }
 
   if (currentAccess !== "allowed" || !assignedRole) {
     return (
@@ -92,11 +90,12 @@ export function AppShell(props: AppShellProps) {
         email={session?.user.email ?? null}
         role={assignedRole}
         pathname={pathname}
+        signOutError={signOutError}
         onRetry={() => {
-          setAccess("checking");
-          setAttempt((current) => current + 1);
+          if (!session && sessionError) void refreshSession();
+          else void roleQuery.refetch();
         }}
-        onSignOut={() => void signOut()}
+        onSignOut={handleSignOut}
       />
     );
   }
@@ -106,7 +105,8 @@ export function AppShell(props: AppShellProps) {
       {...props}
       role={workspaceRoleForDashboardRole(assignedRole)}
       email={session?.user.email ?? null}
-      onSignOut={() => void signOut()}
+      onSignOut={handleSignOut}
+      signOutError={signOutError}
     />
   );
 }
@@ -116,6 +116,7 @@ function WorkspaceAccessPage({
   email,
   role,
   pathname,
+  signOutError,
   onRetry,
   onSignOut,
 }: {
@@ -123,18 +124,16 @@ function WorkspaceAccessPage({
   email: string | null;
   role: DashboardRole | null;
   pathname: string;
+  signOutError: string;
   onRetry: () => void;
   onSignOut: () => void;
 }) {
-  const checking = state === "checking";
   const title =
     state === "signed_out"
       ? "Sign in to continue"
       : state === "denied" || state === "unassigned"
         ? "Workspace access"
-        : checking
-          ? "Checking your workspace"
-          : "Workspace unavailable";
+        : "Workspace unavailable";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -148,15 +147,7 @@ function WorkspaceAccessPage({
             className="mt-3 flex items-center gap-3 text-sm text-muted-foreground"
             role="status"
             aria-live="polite"
-            aria-busy={checking}
           >
-            {checking && (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none"
-              />
-            )}
-            {state === "checking" && "Setting up your tools…"}
             {state === "signed_out" &&
               (SUPABASE_CONFIGURED
                 ? "Sign in with your email and password or Google account to open this workspace."
@@ -167,9 +158,14 @@ function WorkspaceAccessPage({
               `This page isn't part of your assigned ${role ? DASHBOARD_ROLE_LABEL[workspaceRoleForDashboardRole(role)] : ""} workspace.`}
             {state === "error" &&
               (SUPABASE_CONFIGURED
-                ? "We couldn't verify your workspace. Check your connection and try again."
+                ? "We couldn't verify your sign-in or workspace. Check your connection and try again."
                 : "Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable accounts.")}
           </p>
+          {signOutError && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {signOutError}
+            </p>
+          )}
           {state === "signed_out" && SUPABASE_CONFIGURED && (
             <Link
               to="/login"
@@ -219,16 +215,25 @@ function WorkspaceAccessPage({
 function AccountControl({
   className,
   email,
+  error,
   onSignOut,
 }: {
   className?: string;
   email: string | null;
+  error: string;
   onSignOut: () => void;
 }) {
   return (
-    <button type="button" onClick={onSignOut} className={className} title={email ?? "Sign out"}>
-      Sign out
-    </button>
+    <div>
+      <button type="button" onClick={onSignOut} className={className} title={email ?? "Sign out"}>
+        Sign out
+      </button>
+      {error && (
+        <p role="alert" className="px-3 text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -242,7 +247,13 @@ function AppShellLayout({
   visual,
   email,
   onSignOut,
-}: AppShellProps & { role: Role; email: string | null; onSignOut: () => void }) {
+  signOutError,
+}: AppShellProps & {
+  role: Role;
+  email: string | null;
+  onSignOut: () => void;
+  signOutError: string;
+}) {
   return (
     <div className="lg-app-shell">
       <aside className="lg-sidebar" aria-label="LocalGrow workspace navigation">
@@ -261,7 +272,12 @@ function AppShellLayout({
             <span className="lg-nav-marker" aria-hidden="true" />
             Home
           </Link>
-          <AccountControl className="lg-nav-link" email={email} onSignOut={onSignOut} />
+          <AccountControl
+            className="lg-nav-link"
+            email={email}
+            error={signOutError}
+            onSignOut={onSignOut}
+          />
         </div>
       </aside>
 

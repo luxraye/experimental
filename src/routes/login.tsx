@@ -1,11 +1,10 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { BrandLockup } from "@/components/lg/Brand";
 import { SignInForm } from "@/components/lg/SignInForm";
 import { dashboardHome } from "@/lib/dashboard-roles";
 import { safeRedirect } from "@/lib/safe-redirect";
-import { getCurrentDashboardRole } from "@/lib/user-profiles.functions";
+import { useDashboardRole } from "@/lib/use-dashboard-role";
 import { useSession } from "@/lib/use-session";
 
 export const Route = createFileRoute("/login")({
@@ -27,41 +26,40 @@ export const Route = createFileRoute("/login")({
 function Login() {
   const { redirect } = Route.useSearch();
   const router = useRouter();
-  const getRole = useServerFn(getCurrentDashboardRole);
-  const { session, loading, signOut } = useSession();
+  const { session, userId, loading, error: sessionError, signOut, refreshSession } = useSession();
+  const roleQuery = useDashboardRole(userId);
   const [status, setStatus] = useState("");
   const [roleError, setRoleError] = useState("");
-  const [roleCheckAttempt, setRoleCheckAttempt] = useState(0);
 
   useEffect(() => {
     if (!session) return;
-    let active = true;
-    void (async () => {
-      let target = redirect;
-      if (!target) {
-        setStatus("Finding your workspace…");
-        try {
-          const role = await getRole();
-          if (!role) throw new Error("No workspace is assigned to this account.");
-          target = dashboardHome(role);
-        } catch (cause) {
-          if (active) {
-            setStatus("");
-            setRoleError(
-              cause instanceof Error
-                ? cause.message
-                : "We couldn't find your assigned workspace. Try again.",
-            );
-          }
-          return;
-        }
-      }
-      if (active) void router.history.push(safeRedirect(target));
-    })();
-    return () => {
-      active = false;
-    };
-  }, [session, redirect, getRole, router, roleCheckAttempt]);
+    if (redirect) {
+      void router.history.push(safeRedirect(redirect));
+      return;
+    }
+    if (roleQuery.isPending) {
+      setStatus("Opening your workspace…");
+      return;
+    }
+    if (roleQuery.isError && roleQuery.data === undefined) {
+      setStatus("");
+      setRoleError("We couldn't verify your workspace. Check your connection and try again.");
+      return;
+    }
+    if (!roleQuery.data) {
+      setStatus("");
+      setRoleError("No workspace is assigned to this account. Ask a LocalGrow administrator.");
+      return;
+    }
+    setRoleError("");
+    setStatus("Opening your workspace…");
+    void router.history.push(safeRedirect(dashboardHome(roleQuery.data)));
+  }, [redirect, roleQuery.data, roleQuery.isError, roleQuery.isPending, router, session]);
+
+  function handleSignOut() {
+    setRoleError("");
+    void signOut().catch(() => setRoleError("Could not sign out. Try again."));
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
@@ -75,6 +73,19 @@ function Login() {
             <p role="status" className="mt-3 text-sm text-muted-foreground">
               Checking your account…
             </p>
+          ) : !session && sessionError ? (
+            <div className="mt-3 space-y-3">
+              <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                We couldn't check your sign-in session. Check your connection and try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => void refreshSession()}
+                className="rounded-md border px-3 py-1.5 text-sm font-semibold"
+              >
+                Try again
+              </button>
+            </div>
           ) : session ? (
             <div className="mt-3 space-y-3 text-sm">
               {roleError && (
@@ -87,18 +98,30 @@ function Login() {
               </p>
               <button
                 type="button"
-                onClick={() => void signOut()}
+                onClick={handleSignOut}
                 className="rounded-md border px-3 py-1.5 text-xs font-semibold"
               >
                 Use a different account
               </button>
-              {roleError && (
+              {roleError && !roleQuery.isError && !roleQuery.data && (
                 <button
                   type="button"
                   onClick={() => {
                     setRoleError("");
                     setStatus("");
-                    setRoleCheckAttempt((current) => current + 1);
+                    void roleQuery.refetch();
+                  }}
+                  className="rounded-md border px-3 py-1.5 text-xs font-semibold"
+                >
+                  Try again
+                </button>
+              )}
+              {roleError && roleQuery.isError && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRoleError("");
+                    void roleQuery.refetch();
                   }}
                   className="rounded-md border px-3 py-1.5 text-xs font-semibold"
                 >

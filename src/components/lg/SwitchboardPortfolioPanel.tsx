@@ -2,12 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import type { SwitchboardDashboard } from "@/data/switchboard";
-import { supabase } from "@/integrations/supabase/client";
 import { getSwitchboardDashboard } from "@/lib/switchboard.functions";
-
-const SUPABASE_CONFIGURED = Boolean(
-  import.meta.env["VITE_SUPABASE_URL"] && import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
-);
+import { SUPABASE_CONFIGURED, useSession } from "@/lib/use-session";
 
 type SwitchboardPortfolioPanelProps = {
   variant?: "institution" | "production";
@@ -17,6 +13,7 @@ export function SwitchboardPortfolioPanel({
   variant = "institution",
 }: SwitchboardPortfolioPanelProps) {
   const loadDashboard = useServerFn(getSwitchboardDashboard);
+  const { session, loading: sessionLoading, error: sessionError } = useSession();
   const [dashboard, setDashboard] = useState<SwitchboardDashboard | null>(null);
   const [status, setStatus] = useState<
     "loading" | "ready" | "unconfigured" | "signed_out" | "error"
@@ -27,34 +24,40 @@ export function SwitchboardPortfolioPanel({
   useEffect(() => {
     let active = true;
     if (!SUPABASE_CONFIGURED) return;
+    if (sessionLoading) return;
+    if (!session) {
+      if (active) {
+        setError("");
+        setStatus(sessionError ? "error" : "signed_out");
+        if (sessionError) setError("We couldn't check your sign-in session. Try again.");
+      }
+      return () => {
+        active = false;
+      };
+    }
 
-    void (async () => {
-      const { data, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!data.session) {
-        if (active) setStatus("signed_out");
-        return;
-      }
-      const result = await loadDashboard();
-      if (active) {
-        setDashboard(result);
-        setStatus("ready");
-      }
-    })().catch((loadError: unknown) => {
-      if (active) {
-        setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Could not load approved switchboard outputs.",
-        );
-        setStatus("error");
-      }
-    });
+    void loadDashboard()
+      .then((result) => {
+        if (active) {
+          setDashboard(result);
+          setStatus("ready");
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (active) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Could not load approved switchboard outputs.",
+          );
+          setStatus("error");
+        }
+      });
 
     return () => {
       active = false;
     };
-  }, [loadDashboard]);
+  }, [loadDashboard, session, sessionError, sessionLoading]);
 
   return (
     <section className="card-surface mb-5 p-5">
