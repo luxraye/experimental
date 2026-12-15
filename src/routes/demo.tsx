@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { BrandLockup } from "@/components/lg/Brand";
-import { DEMO_PIPELINES, getDemoFieldLabels } from "@/data/demo";
+import { DEMO_PIPELINES, getDemoFieldLabels, getDemoStagePreview } from "@/data/demo";
 import type { DatasetKey, NormalizedImportRow } from "@/data/switchboard";
 
 export const Route = createFileRoute("/demo")({
@@ -63,6 +63,13 @@ function Demo() {
   const invalidRows = run.normalizedRows.filter((row) => row.issues.length > 0);
   const fieldLabels = getDemoFieldLabels(datasetKey);
   const readyCount = run.validRecords.length;
+  const stageValues = [
+    `${run.normalizedRows.length} rows`,
+    `${Object.keys(run.mapping).length}/${fieldLabels.length} fields`,
+    `${readyCount} ready · ${invalidRows.length} held`,
+    "Output preview",
+  ];
+  const stagePreview = getDemoStagePreview(datasetKey, activeStage);
 
   function chooseDataset(nextDataset: DatasetKey) {
     setDatasetKey(nextDataset);
@@ -144,17 +151,13 @@ function Demo() {
               <ol className="relative grid grid-cols-4 gap-1" aria-label="Data pipeline stages">
                 {STAGES.map((stage, index) => {
                   const selected = activeStage === index;
-                  const stageValue = [
-                    `${run.normalizedRows.length} rows`,
-                    `${Object.keys(run.mapping).length}/${fieldLabels.length} fields`,
-                    `${readyCount} ready · ${invalidRows.length} held`,
-                    "Output preview",
-                  ][index];
+                  const completed = index < activeStage;
                   return (
                     <li key={stage.label} className="min-w-0">
                       <button
                         type="button"
                         aria-pressed={selected}
+                        aria-current={selected ? "step" : undefined}
                         onClick={() => setActiveStage(index)}
                         className={`group flex w-full flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring lg:items-start lg:text-left ${
                           selected ? "text-white" : "text-white/75"
@@ -164,20 +167,68 @@ function Demo() {
                           className={`grid size-10 place-items-center border text-sm font-bold transition ${
                             selected
                               ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground"
-                              : "border-white/45 bg-black/40 text-white group-hover:border-sidebar-primary"
+                              : completed
+                                ? "border-sidebar-primary/75 bg-black/45 text-sidebar-primary"
+                                : "border-white/45 bg-black/40 text-white group-hover:border-sidebar-primary"
                           }`}
                         >
-                          {selected ? <Check className="size-4" aria-hidden="true" /> : index + 1}
+                          {completed ? <Check className="size-4" aria-hidden="true" /> : index + 1}
                         </span>
                         <span className="mt-2 text-xs font-semibold sm:text-sm">{stage.label}</span>
                         <span className="mt-1 hidden text-xs text-white/75 sm:block">
-                          {stageValue}
+                          {stageValues[index]}
                         </span>
                       </button>
                     </li>
                   );
                 })}
               </ol>
+            </div>
+            <div
+              aria-live="polite"
+              aria-atomic="true"
+              className="mt-6 rounded-xl border border-white/20 bg-black/55 p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7cf994]">
+                    Step {activeStage + 1} of {STAGES.length}
+                  </p>
+                  <h3 className="mt-1 text-base font-semibold sm:text-lg">
+                    {STAGES[activeStage]?.label}
+                  </h3>
+                </div>
+                <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs text-white/85">
+                  {stageValues[activeStage]}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-5 text-white/85">{STAGES[activeStage]?.detail}</p>
+              <ul className="mt-3 divide-y divide-white/15" aria-label="Sample evidence">
+                {stagePreview.map((item) => (
+                  <li
+                    key={`${item.label}-${item.detail}`}
+                    className="flex min-w-0 items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <span className="block truncate text-xs font-semibold text-white">
+                        {item.label}
+                      </span>
+                      <span className="block truncate text-xs text-white/75" title={item.detail}>
+                        {item.detail}
+                      </span>
+                    </div>
+                    {item.status && (
+                      <span
+                        className={`shrink-0 text-[10px] font-semibold uppercase tracking-wide ${
+                          item.status === "held" ? "text-amber-200" : "text-[#7cf994]"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

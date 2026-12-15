@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DEMO_PIPELINES } from "./demo.ts";
+import { DEMO_PIPELINES, getDemoStagePreview } from "./demo.ts";
 
 test("the public Statistics workflow validates sample rows and holds a malformed period", () => {
   const run = DEMO_PIPELINES.statistics_observations;
@@ -19,4 +19,20 @@ test("the public production demo excludes an impossible harvest date from its pr
   assert.match(run.normalizedRows[3]?.issues.join(" ") ?? "", /valid YYYY-MM-DD date/);
   assert.equal(run.summary.forecastKg, 485);
   assert.equal(run.summary.productionCycles, 3);
+});
+
+test("the public stage previews show the held row and omit it from the output preview", () => {
+  const checkItems = getDemoStagePreview("statistics_observations", 2);
+  const outputItems = getDemoStagePreview("statistics_observations", 3);
+
+  assert.equal(checkItems.length, 3);
+  assert.equal(
+    checkItems.some((item) => item.status === "held"),
+    true,
+  );
+  assert.equal(outputItems.length, 3);
+  assert.equal(
+    outputItems.some((item) => item.label === "Ngamiland"),
+    false,
+  );
 });
